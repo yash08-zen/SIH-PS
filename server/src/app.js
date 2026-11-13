@@ -15,6 +15,8 @@ import { createDocuments } from './documents/index.js';
 import { createAnalysisService } from './analysis/service.js';
 import { createSummaryService } from './summary/service.js';
 import { createAiAnalyst } from './ai/service.js';
+import { createDifferentialService } from './differential/service.js';
+import { differentialFromEnv } from './differential/ai.js';
 import { providerFromEnv } from './ai/providers.js';
 import { createIntegration } from './integration/service.js';
 import { createHisConnector } from './integration/connectors.js';
@@ -44,7 +46,7 @@ function readCookie(req, name) {
 }
 
 export function createApp({ pool, jwtSecret, crypto, otp = createMockOtpProvider(), abdm = createStubAbdmProvider(), exposeDevCode = false,
-  redFlags, narration = createRuleNarrationMapper(), documents, analysisDelayMs, requireMfa = false, aiProvider, aiInterviewer, speechProvider, integration, loginLimiter = createLoginLimiter(), reportPool = pool, notifier, opsToken = process.env.OPS_TOKEN, monitorIntervalMs = 30_000 }) {
+  redFlags, narration = createRuleNarrationMapper(), documents, analysisDelayMs, requireMfa = false, aiProvider, aiInterviewer, speechProvider, differentialProvider, integration, loginLimiter = createLoginLimiter(), reportPool = pool, notifier, opsToken = process.env.OPS_TOKEN, monitorIntervalMs = 30_000 }) {
   const app = express();
   const docs = documents ?? createDocuments({ pool, crypto });
   // Cross-document analysis (Phase 5): rebuilt whenever a file finishes, is added, removed, replaced or reordered, or a medicine or allergy answer changes.
@@ -58,7 +60,10 @@ export function createApp({ pool, jwtSecret, crypto, otp = createMockOtpProvider
   // Speech recognition and output through Bhashini / AI4Bharat when SPEECH_PROVIDER=bhashini; null keeps speech in the browser.
   const speech = speechProvider === undefined ? speechFromEnv() : speechProvider;
   app.locals.ai = ai;
-  const summary = createSummaryService({ pool, analysis, ai });
+  // The possible-conditions list for the doctor (decision support): the rule-based knowledge base, plus a model's checked suggestions when DIFFERENTIAL_PROVIDER=gemini.
+  const differential = createDifferentialService({ pool, provider: differentialProvider === undefined ? differentialFromEnv() : differentialProvider });
+  app.locals.differential = differential;
+  const summary = createSummaryService({ pool, analysis, ai, differential });
   const integ = integration ?? createIntegration({ pool, crypto, his: createHisConnector(), abdm });
   const purger = createPurger({ pool, store: docs.store, analysis, integration: integ });
   app.locals.integration = integ;

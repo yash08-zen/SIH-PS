@@ -33,7 +33,7 @@ export function createDocumentPipeline({ pool, store, reader, workers = 3, maxAt
 
       if (kind === 'image') {
         const q = await checkImageQuality(buffer);
-        await setStatus(id, { progress: 30, quality: q.metrics });
+        await setStatus(id, { progress: 30, quality: { ...q.metrics, notes: q.notes } });
         // A poor photo is still read, so the physician is never left with nothing, but the patient is asked to retake it.
         if (q.issues.includes('unreadable')) throw new AttentionError('unreadable');
         doc.qualityIssues = q.issues;

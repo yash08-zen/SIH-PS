@@ -4,10 +4,10 @@ import { CATEGORIES, NEGATORS } from '../../config/emergency-words.v1.js';
 // same matches. It is a net for emergencies nobody wrote a rule for, so it errs towards alerting; the word list is a draft awaiting review.
 
 const ZERO_WIDTH = new RegExp(`[${String.fromCodePoint(0x200b, 0x200c, 0x200d)}]`, 'g');
-const tokens = (text) => String(text ?? '').normalize('NFC').toLowerCase().replace(/['’‘`]/g, '').replace(ZERO_WIDTH, '')
+export const tokens = (text) => String(text ?? '').normalize('NFC').toLowerCase().replace(/['’‘`]/g, '').replace(ZERO_WIDTH, '')
   .split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 
-const compile = (term) => term.normalize('NFC').toLowerCase().replace(/['’‘`]/g, '').split(/\s+/).filter(Boolean)
+export const compile = (term) => term.normalize('NFC').toLowerCase().replace(/['’‘`]/g, '').split(/\s+/).filter(Boolean)
   .map((w) => (w.endsWith('*') ? { prefix: w.slice(0, -1) } : { exact: w }));
 
 const COMPILED = CATEGORIES.map((c) => ({ ...c, compiled: c.terms.map((t) => ({ term: t, words: compile(t) })) }));

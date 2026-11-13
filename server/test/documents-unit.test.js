@@ -36,14 +36,24 @@ test('PDF page count and text layer', async () => {
   assert.ok(pages[1].lines[0].bbox.y0 < 842 / 4, 'position is measured from the top of the page');
 });
 
-test('photo quality: good scans pass; blurry, dark, tiny, blank and cut-off photos are asked to be retaken; garbage is unreadable', async () => {
+test('photo quality: good scans pass; blurry, dark, tiny, blank and cut-off photos are asked to be retaken; a possibly cut-off page is only a note; garbage is unreadable', async () => {
   for (const f of ['en-rx-printed.png', 'hi-rx-scan.jpg', 'en-rx-script.png', 'mr-lab-printed.png']) assert.deepEqual((await checkImageQuality(fixture(f))).issues, [], f);
   const base = fixture('en-rx-printed.png');
   const issue = async (img) => (await checkImageQuality(img)).issues[0];
   assert.equal(await issue(await sharp(base).blur(5).png().toBuffer()), 'blurry');
   assert.equal(await issue(await sharp(base).modulate({ brightness: 0.15 }).png().toBuffer()), 'too_dark');
   assert.equal(await issue(await sharp(base).resize({ width: 300 }).png().toBuffer()), 'low_resolution');
-  assert.equal(await issue(await sharp(base).extract({ left: 55, top: 0, width: 1100, height: 400 }).png().toBuffer()), 'cut_off_edges');
+  const cropped = await checkImageQuality(await sharp(base).extract({ left: 55, top: 0, width: 1100, height: 400 }).png().toBuffer());
+  assert.deepEqual(cropped.issues, [], 'a page that may be cut off is not a failure');
+  assert.deepEqual(cropped.notes, ['cut_off_edges'], 'it is a note');
+  // a phone photo of a whole page that shows a little of the dark table beyond the paper, or a shadow, is not a cropped page
+  const wedge = (left, top, width, height, colour) => ({ input: { create: { width, height, channels: 3, background: colour } }, left, top });
+  const meta = await sharp(base).metadata();
+  const table = await sharp(base).composite([wedge(0, 0, Math.round(meta.width * 0.08), 14, '#1a1a1a'), wedge(Math.round(meta.width * 0.45), meta.height - 14, Math.round(meta.width * 0.07), 14, '#3a2a1a')]).png().toBuffer();
+  assert.deepEqual((await checkImageQuality(table)).issues, [], 'a long dark stretch at an edge is background, not text');
+  assert.deepEqual((await checkImageQuality(table)).notes, [], 'and raises no note either');
+  const shadow = await sharp(base).composite([wedge(0, 0, 90, 12, '#555555')]).png().toBuffer();
+  assert.deepEqual((await checkImageQuality(shadow)).issues, [], 'a soft shadow at the corner is not text');
   assert.equal(await issue(await sharp({ create: { width: 1000, height: 600, channels: 3, background: '#fff' } }).png().toBuffer()), 'blank_or_overexposed');
   assert.equal(await issue(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(300, 7)])), 'unreadable');
 });

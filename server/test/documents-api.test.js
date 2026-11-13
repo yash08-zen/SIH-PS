@@ -83,7 +83,7 @@ test('the Patient portal shows status only: no extracted values, document types,
     assert.doesNotMatch(body, new RegExp(secret, 'i'), `leaked ${secret}`);
   }
   const keys = Object.keys(JSON.parse(body).documents[0]).sort();
-  assert.deepEqual(keys, ['attentionReason', 'id', 'kind', 'name', 'order', 'progress', 'status']);
+  assert.deepEqual(keys, ['attentionReason', 'id', 'kind', 'name', 'note', 'order', 'progress', 'status']);
 });
 
 test('invalid files are rejected on arrival: wrong type, empty, too large, too many pages, too many files', async () => {
@@ -104,14 +104,26 @@ test('invalid files are rejected on arrival: wrong type, empty, too large, too m
   } finally { await small.close(); }
 });
 
-test('poor photos are flagged with a retake prompt: blurry, too dark, too small, cut off, and a PDF with no text', async () => {
+test('poor photos are flagged with a retake prompt: blurry, too dark, too small, and a PDF with no text', async () => {
   const p = await patient();
-  const cases = [['blurry', await blurred()], ['too_dark', await tooDark()], ['low_resolution', await tiny()], ['cut_off_edges', await cutOff()]];
+  const cases = [['blurry', await blurred()], ['too_dark', await tooDark()], ['low_resolution', await tiny()]];
   for (const [, buf] of cases) assert.equal((await p.upload(buf)).status, 202);
   assert.equal((await p.upload(await blankPdf(1))).status, 202);
   await p.settle();
   const docs = await p.list();
   assert.deepEqual(docs.map((d) => [d.status, d.attentionReason]), [...cases.map(([r]) => ['needs_attention', r]), ['needs_attention', 'scanned_pdf']]);
+});
+
+test('a page that may be cut off is still read and completed, with a gentle note instead of a failure', async () => {
+  const p = await patient();
+  assert.equal((await p.upload(await cutOff())).status, 202);
+  await p.settle();
+  const [d] = await p.list();
+  assert.deepEqual([d.status, d.attentionReason, d.note], ['done', null, 'cut_off_edges']);
+  const fine = await patient();
+  await fine.upload(png('en-rx-printed'));
+  await fine.settle();
+  assert.equal((await fine.list())[0].note, null, 'a whole page has no note');
 });
 
 test('a deliberately corrupted file ends in needs attention while the other files still complete', async () => {

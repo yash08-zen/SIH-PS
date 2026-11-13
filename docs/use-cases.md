@@ -16,6 +16,7 @@ These describe what the built system does. Items marked *(stand-in)* work agains
 | UC-08 | Review a patient before and after submission | Doctor |
 | UC-09 | Accept, amend or reject the summary | Doctor |
 | UC-10 | Review cross-document analysis | Doctor |
+| UC-14 | Review possible conditions (decision support) | Doctor |
 | UC-11 | Deliver the record to the HIS and ABHA | System, Staff |
 | UC-12 | Manage users, departments and audit | Admin |
 | UC-13 | Take an AYUSH (Dashavidha) history | Patient, Staff |
@@ -118,3 +119,16 @@ These describe what the built system does. Items marked *(stand-in)* work agains
 **Actor:** Patient (answers), Staff (sets the mode).
 **Main flow:** with AYUSH mode on, an extended set of questions follows the standard path (Prakriti, Vikriti, Agni, Koshtha, Ahara-Vihara, Nidana, Samprapti and others); some items are marked for the physician to observe. The summary shows AYUSH sections beside the standard ones.
 **Rules:** switching modes loses no answers. The AYUSH content is a developer draft that needs clinician review.
+
+## UC-14 Review possible conditions (decision support)
+**Actor:** Doctor. **Supporting:** the rule-based knowledge base; Gemini (optional).
+**Preconditions:** the doctor opens a patient in their department; the patient has answered at least some questions.
+**Main flow**
+1. On the Summary tab, above the overview, the doctor sees "Possible conditions to consider" with a caution that it is decision support, not a diagnosis.
+2. Each condition shows its rank, a stronger, moderate or weaker fit, an "important not to miss" mark where relevant, and whether the rules, the AI or both suggested it.
+3. The first condition is open; the doctor opens others to read what fits, what argues against it or is missing, and what to ask or check at the bedside.
+4. The doctor confirms or rules out each possibility with their own history and examination, then accepts, amends or rejects the summary as usual (UC-09).
+
+**Alternate flows:** a patient still answering shows a live list from the answers so far. With too little information the list says so. If the AI is off, fails or its reply is refused, the rule-based list is shown with a note.
+**Postconditions:** the list is stored for the encounter with its source; the audit log records that it was written (counts only, not conditions).
+**Rules:** shown to the doctor only, never to the patient or staff, and not part of the saved summary or the hospital record. It never recommends treatment, doses or tests. The knowledge base is a draft awaiting clinician review.

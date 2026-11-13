@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { useI18n } from '../i18n/index.jsx';
 import { useAlertStream } from '../useAlertStream.js';
 import { Consistency, Interactions, Labs, Medicines, Tag, Timeline } from './DoctorAnalysis.jsx';
+import DifferentialCard from './Differential.jsx';
 
 const IDX = { en: 0, hi: 1, mr: 2 };
 const TABS = ['summary', 'documents', 'labs', 'medications', 'timeline', 'alerts'];
@@ -112,6 +113,8 @@ function SummaryTab({ enc, data, reload, onJump }) {
       {live
         ? <p className="draft-note no-print" role="status">{t('ws.summary.liveNote')}</p>
         : <p className="draft-note no-print" role="note">{t('ws.summary.draftNote')}</p>}
+
+      <DifferentialCard differential={data.differential} />
 
       {!live && (
         <section className="a-sec ai-overview" aria-label={t('ws.overview.title')}>

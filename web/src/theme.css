@@ -569,3 +569,23 @@ html.high-contrast .pcard-ico { color: #000; }
 .journey { padding-bottom: 96px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 640px) { .urgent-bar { flex-direction: column; align-items: stretch; padding: 8px 14px; gap: 8px; } .urgent-note { font-size: .95rem; } .urgent-button { width: 100%; } .journey { padding-bottom: 150px; } }
+
+/* doctor's possible conditions (decision support) */
+.dx-card { border-left: 4px solid #e08a1a; padding-left: 14px; }
+.dx-caution { margin: 4px 0 10px; padding: 8px 12px; border-radius: 10px; background: #fff6e8; color: #6b4300; font-size: .92rem; line-height: 1.4; }
+.dx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dx-item { min-width: 0; border: 1.5px solid var(--border, #d7e0ea); border-radius: 12px; background: var(--surface, #fff); overflow: hidden; }
+.dx-item.is-cant-miss { border-color: #d98a8a; }
+.dx-head { all: unset; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; padding: 10px 12px; cursor: pointer; }
+.dx-head:focus-visible { outline: 3px solid #1b6ccd; outline-offset: -3px; }
+.dx-rank { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #1b6ccd; color: #fff; font-weight: 800; font-size: .85rem; }
+.dx-name { flex: 1 1 180px; min-width: 0; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.dx-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 100%; }
+.dx-chip { font-size: .74rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #eef2f7; color: #35507a; }
+.chip-cant-miss { background: #fde4e4; color: #a02020; }
+.chip-high { background: #dff3e6; color: #14733f; } .chip-medium { background: #fff1d6; color: #8a5a00; } .chip-low { background: #eef2f7; color: #4a5f7a; }
+.chip-source { background: #e8e4fb; color: #4b2fb0; }
+.dx-body { padding: 2px 14px 12px 48px; }
+.dx-body h4 { margin: 8px 0 2px; font-size: .82rem; text-transform: uppercase; letter-spacing: .4px; color: var(--muted, #5a6b82); }
+.dx-body ul { margin: 0; padding-left: 18px; } .dx-body li { margin: 2px 0; line-height: 1.35; font-size: .92rem; }
+@media (max-width: 640px) { .dx-head { flex-wrap: wrap; } .dx-chips { justify-content: flex-start; } .dx-body { padding-left: 14px; } }

@@ -6,6 +6,31 @@ The product requirements and build plan are in [docs/PatientCase_AI_PRD.md](docs
 
 **Rule for the whole project:** development and staging use synthetic data only. Real patient data is not used before the Phase 9 pilot.
 
+## Project status (as of 2026-11-11)
+
+**Overall: about half complete.** The software is largely built and tested; the proof that it is safe and useful in a hospital is still ahead. The numbers come from the tracker workbook ([docs/PatientCase_AI_Phase_Tracker.xlsx](docs/PatientCase_AI_Phase_Tracker.xlsx), sheet **Progress**, which recalculates by formula when a status changes).
+
+| Measure | Done | Total | % |
+|---|---|---|---|
+| Requirements built and tested (PRD) | 69 | 93 | 74% |
+| Checks software can verify (tests, CI, load, restore, benchmarks) | 80 | 105 | 76% |
+| Checks that need people (reviews, demos, clinician sign-off, usability test, pilot) | 45 | 85 | 53% |
+| Hospital acceptance criteria (PRD Section 19) | 0 | 10 | 0% |
+| **Overall (equal weights; change them in the workbook)** | | | **51%** |
+
+Extra features built after the PRD (sheet **Post-PRD work**): 13 of 19 done, 2 in progress, 1 blocked, 3 not started. They are not counted in the overall figure.
+
+**Built and tested here (273 server tests, 43 web tests, lint and build pass):** the four role-separated portals; registration, consent and audit; the voice and touch interview, now AI-led with a fixed-tree fallback; red flags, the urgent-help button and the emergency word scan; multi-file document reading and cross-document analysis; the doctor's summary, live view, overview and possible-conditions list; AYUSH mode; FHIR delivery and ABHA linking against stand-ins; the admin console and monitoring.
+
+**Still open (needs people or other parties):**
+- A clinician has not reviewed the red-flag rules, emergency words, the 48 possible conditions or the question bank; native speakers have not reviewed the Hindi and Marathi.
+- Speech to text is not working on the demo machine, and Bhashini has not been run with real credentials. No speech or document accuracy has been measured on real recordings.
+- No usability test with real patients, no pilot, no independent security or legal review.
+- Real SMS OTP, ABDM and hospital system connections are simulated; the free Gemini key allows only about 20 requests a day.
+- Handwritten prescriptions cannot be read (printed text can).
+
+Where each item stands is in the workbook: **Progress** (one page), **Post-PRD work** (later features), **Phases**, **Requirements**, **Definition of Done**, **Acceptance**.
+
 ## Layout
 
 | Path | What it is |
@@ -201,6 +226,15 @@ The SIH 26047 statement names Bhashini / AI4Bharat for Indian-language speech re
 - Audio and words are never stored or logged; the audit log keeps only the language, size and whether it worked. Both routes need a patient session and the history consent.
 - With Bhashini the words arrive when the patient stops speaking, not live as with the browser.
 - The request shapes follow Bhashini's pipeline API and are tested against a stand-in; they have not been run with real credentials.
+
+## Possible conditions for the doctor (decision support)
+
+The doctor's Summary tab shows a short ranked list of conditions to consider, with what fits, what argues against it or is missing, and what to ask or check at the bedside. It is decision support, not a diagnosis, and the doctor decides.
+
+- **Rule-based knowledge base** (`server/config/conditions.v1.js`, 48 common outpatient conditions): scores each condition from the structured answers, the symptoms in the patient's own words (including answers to questions the AI interviewer wrote), and out-of-range lab flags in their files. Conditions that are dangerous if missed are flagged and kept visible. It also shows a live list for a patient who is still answering.
+- **Optional Gemini layer:** set `DIFFERENTIAL_PROVIDER=gemini` (uses `GEMINI_API_KEY` and `GEMINI_MODEL`). Gemini may agree, disagree or add conditions from de-identified facts; its reply is discarded if it recommends treatment, doses or tests, or states a diagnosis as certain. Each item says whether the rules, the AI or both suggested it.
+- **Doctor only:** never shown to the patient or staff, and not in the saved summary or the FHIR record. The audit log records counts only.
+- **The knowledge base is a developer draft** that no clinician has reviewed. `node server/scripts/export-conditions.js` writes `docs/differential-review.md` for review. Check whether this counts as clinical decision support software under medical-device rules before real use.
 
 ## Emergency detection beyond the rules
 

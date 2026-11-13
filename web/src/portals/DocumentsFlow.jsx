@@ -104,6 +104,7 @@ export default function DocumentsFlow({ onComplete }) {
             </header>
             {BUSY.includes(d.status) && <progress max="100" value={d.progress} aria-label={t(`docs.status.${d.status}`)} />}
             {d.status === 'needs_attention' && <p className="error">{t(`docs.reason.${d.attentionReason}`)}</p>}
+            {d.note && <p className="muted doc-note">{t(`docs.note.${d.note}`)}</p>}
             <footer>
               <button type="button" className="touch" onClick={() => { retakeId.current = d.id; retakeInput.current.click(); }}>{t('docs.retake')}</button>
               <button type="button" className="touch" onClick={() => remove(d.id)}>✖ {t('docs.remove')}</button>

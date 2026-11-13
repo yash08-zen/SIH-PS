@@ -12,6 +12,7 @@ export function createDocumentsRouter({ pool, store, pipeline, limits, analysis 
   const view = (d) => ({
     id: d.id, name: d.original_name, kind: d.mime === 'application/pdf' ? 'pdf' : 'image', status: d.status, progress: d.progress,
     attentionReason: d.attention_reason, order: d.sort_order,
+    note: d.status === 'done' ? d.quality?.notes?.[0] ?? null : null, // a gentle hint on a file that was read (for example: the page may be cut off)
   });
   const list = async (encounterId) => (await pool.query('SELECT * FROM documents WHERE encounter_id = $1 AND storage_ref IS NOT NULL ORDER BY sort_order, created_at', [encounterId])).rows;
 

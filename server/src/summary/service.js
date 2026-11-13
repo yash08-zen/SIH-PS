@@ -8,7 +8,7 @@ const COMPLAINTS = QUESTIONS.find((q) => q.key === 'cc.main').options;
 
 // Draft, versions and the doctor's decision (FR-C1, C3, C4, C7, DB-5, DB-13). The AI draft is always kept as version 1; every later
 // change is a new version saying who made it, when and what it was.
-export function createSummaryService({ pool, analysis, ai }) {
+export function createSummaryService({ pool, analysis, ai, differential }) {
   async function loadAnswers(db, encounterId) {
     const { rows } = await db.query('SELECT question_key, answer, modality FROM interview_responses WHERE encounter_id = $1', [encounterId]);
     return Object.fromEntries(rows.map((r) => [r.question_key, { ...r.answer, modality: r.modality }]));
@@ -50,6 +50,7 @@ export function createSummaryService({ pool, analysis, ai }) {
       await audit(client, { actorType: 'system', action: 'summary_generated', objectType: 'encounter', objectId: encounterId, detail: { trigger, generator: content.generator } });
       await client.query('COMMIT');
       ai?.schedule(encounterId); // the overview is written in the background, from the draft that was just saved
+      differential?.schedule(encounterId); // and so is the doctor's list of possible conditions
       return { summaryId: s.id, changed: true };
     } catch (err) {
       await client.query('ROLLBACK');
@@ -98,7 +99,7 @@ export function createSummaryService({ pool, analysis, ai }) {
     const { rows: [e] } = await pool.query('SELECT e.ayush_mode, p.date_of_birth FROM encounters e JOIN patients p ON p.id = e.patient_id WHERE e.id = $1', [encounterId]);
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const content = generateSummary({ answers, analysis: null, documents, ayush: e.ayush_mode, patient: { age: e.date_of_birth ? ageAt(e.date_of_birth, today) : null } });
-    return { status, submitted: false, live: true, summary: { id: null, state: 'live', decision: null, version: 0, kind: 'live', note: null, content }, versions: [], diagnosticWording: [], narrative: null };
+    return { status, submitted: false, live: true, summary: { id: null, state: 'live', decision: null, version: 0, kind: 'live', note: null, content }, versions: [], diagnosticWording: [], narrative: null, differential: differential ? await differential.live(encounterId) : null };
   }
 
   // What the doctor opens. A draft that nobody has acted on is refreshed when files or answers changed since it was written.
@@ -115,6 +116,7 @@ export function createSummaryService({ pool, analysis, ai }) {
       versions: await versions(s.id),
       diagnosticWording: findDiagnosticWording(cur.content),
       narrative: ai ? await narrativeFor(encounterId) : null,
+      differential: differential ? await differential.get(encounterId) : null, // for the doctor only: decision support, never sent to the patient
     };
   }
 

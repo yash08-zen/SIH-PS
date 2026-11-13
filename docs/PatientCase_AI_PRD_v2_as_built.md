@@ -155,6 +155,7 @@ Status key: **Built** = implemented and covered by automated tests; **Built, nee
 | S6 | **Overview card** on the Summary tab (section 6.2), with a label of who wrote it | Built |
 | S7 | Doctor queue by department with status chips (alert, ready, in intake, in consultation), search with Ctrl/Cmd+K, keyboard shortcuts | Built |
 | S8 | Every version of a summary is kept | Built |
+| S9 | **Possible conditions for the doctor:** a short ranked list of conditions to consider, each with what fits, what argues against or is missing, and what to ask or check at the bedside; from a rule-based knowledge base of 48 common outpatient conditions, optionally extended by a checked Gemini reply; shown on the doctor's Summary tab only, also live for a patient still answering. Never shown to the patient or staff, and not part of the saved summary or the hospital record | Built, needs clinician review |
 
 ### 5.7 Dashboard
 A role-aware dashboard from one endpoint: tiles with 7-day bars (patients, ready cases, alerts, completed), a donut by complaint, a rolling six-day patient grid by arrival hour, rule-based "smart insights" in plain words, recent cases and recent audit events. Charts are inline SVG with no chart library. Themes: light, dark, high contrast, large text.
@@ -183,12 +184,18 @@ There are three kinds of intelligence in the product. Only the first two use an 
 - **Checks on any model text:** diagnostic wording anywhere, or risk / alert wording in a patient recap, causes the text to be replaced by the rules text, with the reason stored. Each overview says who wrote it.
 - **The patient's recap never contains** file findings, labs, interactions, flags or alerts.
 
+### 6.2a Possible conditions for the doctor, `DIFFERENTIAL_PROVIDER=rules | gemini`
+- **Does:** after submission, builds a ranked list of conditions the doctor may want to consider. A rule-based knowledge base (`server/config/conditions.v1.js`, 48 entries, draft) scores each condition from the patient's structured answers, the symptoms found in their own words (including the answers to questions the AI interviewer wrote) and out-of-range lab flags in their files. Each entry shows a stronger, moderate or weaker fit, what fits, what argues against or is missing, and what to ask or check. Conditions dangerous if missed are flagged and kept visible even when they rank low.
+- **Optional Gemini layer:** reads the same de-identified facts plus the rule-based suggestions and may agree, disagree or add conditions. Its reply is discarded if it is malformed, recommends treatment, doses or tests, or states a diagnosis as certain; the rule-based list then stands, with the reason noted. Items say whether the rules, the AI or both suggested them.
+- **Doctor only:** the list is shown only on the doctor's Summary tab, labelled as decision support to verify against the doctor's own history and examination. It is not in the patient's recap, staff screens, the saved summary or the FHIR record.
+- **Not claimed:** the "fit" shows how much of the picture was reported, not probability. The knowledge base has not been reviewed by a clinician (`docs/differential-review.md`).
+
 ### 6.3 Rule-based analysis (no AI model)
 Red flags, OCR, classification, extraction, the timeline, medicine reconciliation, lab flags, interaction and allergy checks, consistency checks and the summary generator are deterministic and versioned. They are the part of the system that can be reviewed line by line by a clinician.
 
 ## 7. Safety rules that hold everywhere
 
-1. No diagnosis and no treatment advice, in any generated text; enforced by scans and by prompt rules.
+1. No diagnosis or treatment advice reaches the patient, the saved summary or the hospital record; enforced by scans and prompt rules. The one exception is the doctor's labelled "possible conditions" list (decision support, never a diagnosis), which also never recommends treatment, doses or tests.
 2. "Not answered" is never "no".
 3. Every summary item names its source.
 4. The doctor accepts, amends or rejects; nothing is auto-accepted.
@@ -261,6 +268,7 @@ Key environment variables (see `.env.example`; real values live in the ignored `
 | `DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `HASH_KEY` | database and cryptography |
 | `OTP_PROVIDER`, `ABDM_MODE`, `HIS_MODE` | external stand-ins (dev only; production refuses mocks) |
 | `AI_INTERVIEW_PROVIDER` (`rules` or `gemini`), `GEMINI_API_KEY`, `GEMINI_MODEL` | AI interviewer; default model `gemini-3.6-flash` |
+| `DIFFERENTIAL_PROVIDER` (`rules` or `gemini`) | optional Gemini suggestions in the doctor's possible-conditions list |
 | `AI_PROVIDER` (`rules`, `gemini`, `anthropic`), `ANTHROPIC_API_KEY`, `AI_MODEL`, `ANTHROPIC_BASE_URL` | overview writer |
 | `SPEECH_PROVIDER` (`browser` or `bhashini`), `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_CONFIG_URL`, `BHASHINI_INFERENCE_URL` | speech recognition and output |
 | `SEED_*_PASSWORD` | demo account passwords (dev and staging only) |
@@ -299,6 +307,7 @@ CI (`.github/workflows/ci.yml`) runs lint, migration check, tests and build on e
 | 10 questions at most | 10 with the tree, 12 with the AI interviewer (6 written by the model) | room for medicines and allergies after the model's questions |
 | Medicines and allergies near the end | Always last, after the AI follow-ups | lets the model concentrate on the complaint |
 | Doctor sees a summary only after submission | Doctor can open a patient mid-interview in a live view | fixes "nothing shows when I select a patient" |
+| The system never diagnoses | The doctor sees a labelled list of possible conditions (decision support); nothing is diagnosed, and the doctor still decides | requested by the product owner to speed assessment; needs clinical review and a regulatory check (it may count as clinical decision support software) |
 | Analysis by rules | Rules for analysis; optional model for the overview text and for question writing | no model decides anything clinical |
 | Four portals as separate apps | One front end with a role gateway and a shared design system | simpler deployment |
 
