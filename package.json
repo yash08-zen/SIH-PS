@@ -5,7 +5,7 @@
   "type": "module",
   "description": "PatientCase_AI: AI-powered patient case-taking software (SIH 26047)",
   "workspaces": ["server", "web"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22.9" },
   "scripts": {
     "setup": "npm install && npm run migrate && npm run seed",
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w web\"",

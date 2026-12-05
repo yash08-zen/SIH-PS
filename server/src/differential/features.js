@@ -23,14 +23,14 @@ const SYMPTOMS = {
   's.vomiting': ['Vomiting', ['vomit*', 'throwing up', 'उल्टी', 'उलटी', 'उलट्या']],
   's.nausea': ['Nausea', ['nausea', 'nauseous', 'मिचली', 'मतली', 'मळमळ']],
   's.diarrhoea': ['Loose stools', ['diarrh*', 'loose motion*', 'loose stool*', 'watery stool*', 'दस्त', 'पतले दस्त', 'जुलाब']],
-  's.constipation': ['Constipation', ['constipat*', 'कब्ज', 'बद्धकोष्ठता']],
-  's.abd_pain': ['Stomach pain', ['stomach pain', 'abdominal pain', 'belly pain', 'pain in stomach', 'stomach ache', 'stomachache', 'tummy pain', 'पेट दर्द', 'पेट में दर्द', 'पोटदुखी', 'पोटात दुख*']],
-  's.blood_stool': ['Blood in stool', ['blood in stool', 'blood in motion', 'bloody stool', 'bloody diarrhoea', 'मल में खून', 'शौचातून रक्त']],
+  's.constipation': ['Constipation', ['constipat*', 'कब्ज', 'बद्धकोष्ठता', 'not passed stool', 'not passing stool', 'hard stool*', 'hard motion*', 'difficulty passing stool', 'cannot pass stool', 'unable to pass stool', 'straining to pass stool', 'मल सख्त', 'शौच नहीं']],
+  's.abd_pain': ['Stomach pain', ['stomach pain', 'abdominal pain', 'belly pain', 'pain in stomach', 'stomach ache', 'stomachache', 'tummy pain', 'पेट दर्द', 'पेट में दर्द', 'पोटदुखी', 'पोटात दुख*', 'stomach|abdomen|abdominal|belly|tummy ~ pain*|ache|cramp*|hurt*|paining', 'upper stomach', 'upper abdomen']],
+  's.blood_stool': ['Blood in stool', ['blood in stool', 'blood in motion', 'bloody stool', 'bloody diarrhoea', 'मल में खून', 'शौचातून रक्त', 'blood|mucus|bloody ~ stool*|motion*|diarrh*|dysentery', 'dysentery', 'पेचिश']],
   's.burning_urine': ['Burning while passing urine', ['burning urine', 'burning micturition', 'pain while urinating', 'burning while urinating', 'burning on urination', 'burning while passing urine', 'burning during urination', 'burning passing urine', 'burning in urine', 'पेशाब में जलन', 'लघवीत जळजळ']],
   's.frequent_urine': ['Passing urine often', ['frequent urination', 'frequent urine', 'passing urine often', 'pass urine often', 'passing urine frequently', 'urinating often', 'बार बार पेशाब', 'वारंवार लघवी']],
   's.blood_urine': ['Blood in urine', ['blood in urine', 'पेशाब में खून', 'लघवीत रक्त']],
   's.back_pain': ['Back pain', ['back pain', 'backache', 'low back pain', 'पीठ दर्द', 'कमर दर्द', 'पाठदुखी', 'कंबर दुख*']],
-  's.joint_pain': ['Joint pain', ['joint pain', 'joint pains', 'knee pain', 'pain in knee', 'knee hurts', 'knees hurt', 'knee is paining', 'arthritis', 'जोड़ों में दर्द', 'घुटने में दर्द', 'सांधेदुखी', 'गुडघेदुखी', 'गुडघ्यात दुख*']],
+  's.joint_pain': ['Joint pain', ['joint pain', 'joint pains', 'knee pain', 'pain in knee', 'knee hurts', 'knees hurt', 'knee is paining', 'arthritis', 'जोड़ों में दर्द', 'घुटने में दर्द', 'सांधेदुखी', 'गुडघेदुखी', 'गुडघ्यात दुख*', 'knee*|knees|joint*|ankle*|wrist*|elbow*|hip* ~ pain*|ache|aching|hurt*|paining|painful', 'घुटने|जोड़ों|जोड़ ~ दर्द', 'गुडघे|गुडघ्य*|सांधे|सांध्य* ~ दुख*|वेदना']],
   's.swelling': ['Swelling', ['swelling', 'swollen', 'सूजन', 'सूज']],
   's.rash': ['Skin rash', ['rash', 'hives', 'skin eruption', 'चकत्ते', 'पुरळ']],
   's.itching': ['Itching', ['itch*', 'खुजली', 'खाज']],
@@ -47,9 +47,9 @@ const SYMPTOMS = {
   's.seizure': ['Seizure or fits', ['seizure*', 'convulsion*', 'fits', 'दौरा पड़*', 'आकडी*']],
   's.thirst': ['Increased thirst', ['excessive thirst', 'very thirsty', 'increased thirst', 'ज्यादा प्यास', 'खूप तहान']],
   's.stiffness': ['Stiffness', ['stiffness', 'morning stiffness', 'अकड़न', 'जडपणा']],
-  's.leg_swelling': ['Swelling of the legs', ['swelling in legs', 'leg swelling', 'swollen legs', 'swollen feet', 'feet swelling', 'पैरों में सूजन', 'पायांवर सूज']],
+  's.leg_swelling': ['Swelling of the legs', ['swelling in legs', 'leg swelling', 'swollen legs', 'swollen feet', 'feet swelling', 'पैरों में सूजन', 'पायांवर सूज', 'feet|foot|legs|leg|ankle*|ankles ~ swell*|swollen|swelling|puffy']],
   's.pallor': ['Looks pale', ['pale', 'pallor', 'looks pale', 'पीला पड़']],
-  's.facial_pain': ['Facial pain or pressure', ['facial pain', 'pain in face', 'pain around eyes', 'sinus pain']],
+  's.facial_pain': ['Facial pain or pressure', ['facial pain', 'pain in face', 'pain around eyes', 'sinus pain', 'forehead|cheek*|cheeks|face|facial ~ pressure|pain|ache|heaviness']],
   's.acidity': ['Acidity or heartburn', ['acidity', 'acid reflux', 'heartburn', 'burning in chest', 'सीने में जलन', 'एसिडिटी']],
   's.injury': ['Injury or fall', ['injury', 'injured', 'fell', 'fall', 'accident', 'trauma', 'चोट', 'गिर', 'अपघात']],
   's.blood_cough': ['Coughing blood', ['coughing blood', 'coughed blood', 'coughed up blood', 'खांसी में खून', 'खोकल्यातून रक्त']],
@@ -63,26 +63,67 @@ const SYMPTOMS = {
   'pc.burning': ['Burning pain', ['burning pain', 'burning sensation', 'जलन वाला दर्द']],
   'pc.cramping': ['Cramping pain', ['cramp*', 'colicky']],
   'pc.dull': ['Dull ache', ['dull ache', 'dull pain', 'dull']],
-  'pain.radiates': ['Pain spreads elsewhere', ['spreads to', 'spreading to', 'radiates', 'radiating', 'left arm', 'right arm', 'to the arm', 'to my arm', 'arm or shoulder', 'to shoulder', 'to the shoulder', 'to the jaw', 'to jaw', 'to the back', 'to the groin', 'जबड़े', 'बाएं हाथ', 'हाथ में फैल', 'डाव्या हातात']],
+  'pain.radiates': ['Pain spreads elsewhere', ['spreads to', 'spreading to', 'radiates', 'radiating', 'left arm', 'right arm', 'to the arm', 'to my arm', 'arm or shoulder', 'to shoulder', 'to the shoulder', 'to the jaw', 'to jaw', 'to the back', 'to the groin', 'जबड़े', 'बाएं हाथ', 'हाथ में फैल', 'डाव्या हातात', 'to my back', 'through to my back', 'through to the back', 'down my leg', 'down the leg', 'down to the groin', 'to the groin', 'to my shoulder', 'right shoulder', 'left shoulder', 'shooting down', 'radiat*']],
   'pain.sudden': ['Started suddenly', ['sudden', 'suddenly', 'अचानक']],
   'pain.comes_goes': ['Comes and goes', ['comes and goes', 'on and off', 'intermittent', 'episodic']],
   'ex.exertion': ['Worse on effort', ['on exertion', 'with exertion', 'on effort', 'on walking', 'while walking', 'when walking', 'climbing stairs', 'walking fast', 'exercise', 'physical activity', 'running', 'चलने पर', 'सीढ़ी', 'चलताना', 'जिना']],
   'ex.movement': ['Worse on movement', ['on movement', 'with movement', 'when i move', 'bending', 'lifting', 'twisting', 'turning', 'climb stairs', 'climb', 'हिलने', 'झुकने', 'वाकल्यावर']],
   'ex.deep_breath': ['Worse on a deep breath', ['deep breath', 'breathing in', 'breathing deeply']],
   'ex.eating': ['Worse after eating', ['after eating', 'after meals', 'after food', 'after a meal', 'खाने के बाद', 'जेवणानंतर']],
-  'ex.lying': ['Worse lying down', ['lying down', 'when lying']],
+  'ex.lying': ['Worse lying down', ['lying down', 'when lying', 'lie flat', 'lying flat', 'flat on my back', 'extra pillows']],
   'rl.rest': ['Eased by rest', ['relieved by rest', 'better with rest', 'goes away with rest', 'goes away when i rest', 'eases with rest', 'settles with rest', 'rest helps', 'on rest', 'आराम से', 'विश्रांतीने']],
   'h.one_side': ['Headache on one side', ['one side of the head', 'one-sided', 'one sided', 'half of the head', 'आधे सिर']],
+  'n.numbness': ['Numbness or tingling', ['numb*', 'tingling', 'pins and needles', 'सुन्न*', 'झनझन*', 'मुंग्या']],
+  'back.leg_numb': ['Numbness or tingling in a leg', ['numb*|tingling|weakness|weak ~ leg|legs|foot|feet', 'पैर में सुन्न*', 'पायात बधि*']],
+  'pmh.hypertension': ['Has high blood pressure', ['hypertension', 'high blood pressure', 'high bp', 'bp high', 'blood pressure is high', 'हाई बीपी', 'उच्च रक्तदाब'], 'fam.hypertension'],
+  'pmh.diabetes': ['Has diabetes', ['diabetes', 'diabetic', 'मधुमेह', 'डायबिटीज'], 'fam.diabetes'],
+  'pmh.heart': ['Has heart disease', ['heart disease', 'heart problem', 'heart patient', 'cardiac', 'हृदय रोग', 'हृदयरोग'], 'fam.heart'],
+  'pmh.thyroid': ['Has a thyroid problem', ['thyroid problem', 'thyroid disease', 'hypothyroid*', 'thyroid tablet*', 'थायरॉइड', 'थायरॉईड']],
+  'pmh.asthma': ['Has asthma', ['asthma', 'asthmatic', 'दमा', 'अस्थमा']],
+  'pmh.tb': ['Had TB', ['had tb', 'tb earlier', 'previous tb', 'history of tb', 'past tb', 'tuberculosis', 'क्षयरोग']],
+  'pmh.epilepsy': ['Has epilepsy', ['epilepsy', 'epileptic']],
+  'alc.regular': ['Drinks alcohol regularly', ['alcohol every day', 'drink alcohol daily', 'drinks alcohol daily', 'daily alcohol', 'alcohol regularly', 'drink alcohol regularly', 'heavy drinker', 'alcoholic']],
+  'tob.current': ['Uses tobacco or smokes', ['smoke', 'smoker', 'smoking', 'beedi*', 'cigarette*', 'tobacco', 'gutka', 'गुटखा', 'तंबाकू']],
+  'ex.fatty': ['Worse after fatty food', ['fatty meal*', 'fatty food*', 'oily food', 'after fatty', 'fried food']],
+  'ex.empty_stomach': ['Worse on an empty stomach', ['empty stomach', 'when hungry', 'when i am hungry']],
+  'ex.spicy': ['Worse after spicy food', ['spicy food', 'after spicy', 'spicy meal*']],
+  'drug.nsaid': ['Takes painkillers often', ['painkiller*', 'pain killer*', 'nsaid*', 'ibuprofen', 'diclofenac', 'brufen']],
+  's.ruq': ['Pain in the upper right abdomen', ['upper right abdomen', 'right upper abdomen', 'upper right of my abdomen', 'upper right side', 'under my right ribs', 'right upper side']],
   'surgery.recent': ['Recent surgery or long bed rest', ['recent surgery', 'after surgery', 'recently operated', 'bed rest', 'long travel', 'operated recently']],
 };
 
 const NEGATING = new Set(NEGATORS.map((n) => n.normalize('NFC').toLowerCase()));
 const WINDOW = 3;
-const COMPILED = Object.entries(SYMPTOMS).map(([id, [label, terms]]) => ({ id, label, terms: terms.map((t) => compile(t)) }));
+const NEAR = 5;
+// a long-term illness named next to one of these is the family's, not the patient's ("my father has diabetes")
+const FAMILY = new Set(['father', 'mother', 'parents', 'brother', 'sister', 'family', 'grandfather', 'grandmother', 'uncle', 'aunt', 'पिता', 'पिताजी', 'माँ', 'मां', 'आई', 'वडील', 'भाई', 'बहन']);
+const FAM_LABEL = { 'fam.diabetes': 'Family history of diabetes', 'fam.hypertension': 'Family history of high blood pressure', 'fam.heart': 'Family history of heart disease' };
+const alt = (a) => compile(a)[0];
+const compileTerm = (t) => (t.includes(' ~ ') ? { near: t.split(' ~ ').map((part) => part.split('|').map(alt)) } : { words: compile(t) });
+const COMPILED = Object.entries(SYMPTOMS).map(([id, [label, terms, fam]]) => ({ id, label, fam, terms: terms.map(compileTerm) }));
 const same = (w, tok) => ('exact' in w ? tok === w.exact : tok.startsWith(w.prefix));
 
 // A negating word only counts inside its own clause: "no fever, only cough" says no fever, and a cough. Clauses end at punctuation and at words like "but".
 const CLAUSE = /[,;.:!?\n]+|(?<![\p{L}])(?:but|only|however|though|lekin|magar|par)(?![\p{L}])|(?:लेकिन|परंतु|मगर|पण)/giu;
+
+// The first place at or after `from` where the term occurs: its words side by side, or (for "a ~ b") a word of each within five words of the other.
+function find(term, toks, from) {
+  if (term.words) {
+    const w = term.words;
+    for (let i = from; i + w.length <= toks.length; i++) {
+      if (w.every((x, k) => same(x, toks[i + k]))) return { start: i, end: i + w.length, text: w.map((x) => x.exact ?? x.prefix).join(' ') };
+    }
+    return null;
+  }
+  const [a, b] = term.near;
+  for (let i = from; i < toks.length; i++) {
+    if (!a.some((x) => same(x, toks[i]))) continue;
+    for (let j = Math.max(0, i - NEAR); j <= Math.min(toks.length - 1, i + NEAR); j++) {
+      if (j !== i && b.some((x) => same(x, toks[j]))) return { start: Math.min(i, j), end: Math.max(i, j) + 1, text: `${toks[Math.min(i, j)]} ... ${toks[Math.max(i, j)]}` };
+    }
+  }
+  return null;
+}
 
 // Symptoms named in a piece of text. A symptom is ignored when a negating word is close by in its clause ("no fever", "bukhar nahi").
 export function symptomsIn(text) {
@@ -92,16 +133,20 @@ export function symptomsIn(text) {
     for (const sym of COMPILED) {
       if (found.has(sym.id)) continue;
       let hit = null;
-      for (const words of sym.terms) {
-        for (let i = 0; i + words.length <= toks.length && !hit; i++) {
-          if (!words.every((w, k) => same(w, toks[i + k]))) continue;
-          const around = [...toks.slice(Math.max(0, i - WINDOW), i), ...toks.slice(i + words.length, i + words.length + WINDOW)];
-          if (around.some((t) => NEGATING.has(t))) continue;
-          hit = words.map((w) => w.exact ?? w.prefix).join(' ');
+      for (const term of sym.terms) {
+        let from = 0;
+        while (!hit) {
+          const m = find(term, toks, from);
+          if (!m) break;
+          const around = [...toks.slice(Math.max(0, m.start - WINDOW), m.start), ...toks.slice(m.end, m.end + WINDOW)];
+          if (around.some((t) => NEGATING.has(t))) from = m.start + 1; else hit = m;
         }
         if (hit) break;
       }
-      if (hit) found.set(sym.id, { id: sym.id, label: sym.label, term: hit });
+      if (!hit) continue;
+      const family = sym.fam && toks.slice(Math.max(0, hit.start - 4), hit.start).some((t) => FAMILY.has(t));
+      const id = family ? sym.fam : sym.id;
+      if (!found.has(id)) found.set(id, { id, label: family ? FAM_LABEL[sym.fam] : sym.label, term: hit.text });
     }
   }
   return [...found.values()];

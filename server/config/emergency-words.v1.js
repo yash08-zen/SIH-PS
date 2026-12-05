@@ -15,7 +15,7 @@
 export const WORDS_VERSION = 1;
 export const WORDS_STATUS = 'draft: awaiting clinician and language review';
 
-export const NEGATORS = ['no', 'not', 'never', 'without', 'nil', 'denies', 'नहीं', 'नही', 'नाही', 'न', 'nahi', 'nahin', 'nai', 'nahee'];
+export const NEGATORS = ['no', 'not', 'never', 'without', 'nil', 'denies', 'नहीं', 'नही', 'नाही', 'न', 'nahi', 'nahin', 'nai', 'nahee', 'dont', 'doesnt', 'didnt'];
 
 export const CATEGORIES = [
   {

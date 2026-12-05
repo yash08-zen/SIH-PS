@@ -15,7 +15,11 @@ export function createTesseractEngine({ cachePath = '.data/tessdata', workers = 
     scheduler = (async () => {
       const { createScheduler, createWorker } = await import('tesseract.js');
       const s = createScheduler();
-      for (let i = 0; i < workers; i++) s.addWorker(await createWorker(langs, 1, { cachePath }));
+      // errorHandler: without it tesseract.js throws from inside a worker message handler when the language data cannot be downloaded
+      // (offline, blocked, timeout), which is an uncaught exception that kills the whole API. With it the failure rejects ready() instead,
+      // the file ends in needs_attention and is retried, and the server keeps running.
+      const errorHandler = () => {};
+      for (let i = 0; i < workers; i++) s.addWorker(await createWorker(langs, 1, { cachePath, errorHandler }));
       return s;
     })().catch((err) => { scheduler = null; throw err; }); // a failed start is retried on the next call, not remembered
     return scheduler;

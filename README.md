@@ -6,6 +6,178 @@ The product requirements and build plan are in [docs/PatientCase_AI_PRD.md](docs
 
 **Rule for the whole project:** development and staging use synthetic data only. Real patient data is not used before the Phase 9 pilot.
 
+## How to run this project (start here)
+
+This guide assumes you have never seen the project. Follow the steps in order; each one says how to check that it worked. It takes about 20 to 30 minutes the first time, most of it installing software.
+
+**What you are about to run:** two programs that work together on your own computer, plus a database.
+
+| Part | What it is | Address once running |
+|---|---|---|
+| Database | PostgreSQL, stores everything | port 5432 (internal) |
+| API server (`server/`) | Node.js program with the logic | http://localhost:4000 |
+| Web app (`web/`) | The screens you see in the browser | http://localhost:5173 |
+
+Everything runs locally with **synthetic (made-up) data**. Nothing is sent anywhere unless you add the optional AI key in step 6.
+
+### Step 1. Install the software you need
+
+You need four things. Install any that you do not already have.
+
+| Software | Version | Where to get it | Check it is installed |
+|---|---|---|---|
+| **Node.js** (includes `npm`) | **22 or newer** (the current LTS is fine) | https://nodejs.org (download the LTS installer) | `node --version` shows `v22.x` or higher |
+| **PostgreSQL** | **14 or newer** | https://www.postgresql.org/download/ (Windows: the EDB installer; it also installs pgAdmin) | `psql --version` shows a version (see the note below if the command is not found) |
+| **Git** | any recent | https://git-scm.com/downloads | `git --version` |
+| **Google Chrome or Microsoft Edge** | recent | any | Needed for voice input and output. Firefox and Safari have limited speech support. |
+
+Notes:
+- **PostgreSQL password:** the installer asks you to set a password for the `postgres` user. **Write it down; you need it in step 4.** Keep the default port `5432`.
+- If `psql` is "not found" on Windows, PostgreSQL is probably still installed but not on your PATH. You can skip `psql` entirely and use **pgAdmin** in step 3 instead.
+- You do **not** need to install Redis, Docker, Python or any other database. All libraries are installed automatically in step 5.
+
+### Step 2. Get the code
+
+Open a terminal (PowerShell on Windows, Terminal on Mac or Linux) and run:
+
+```bash
+git clone https://github.com/yash08-zen/SIH-PS.git
+cd SIH-PS
+```
+
+(If you were given the project as a zip file, unzip it and open a terminal in the unzipped folder instead.) You should now be in the folder that contains `package.json`, `server/`, `web/` and `docs/`. **Every command below is run from this folder.**
+
+### Step 3. Create an empty database
+
+Pick **one** of these.
+
+**Option A: pgAdmin (no command line).** Open pgAdmin, sign in with your PostgreSQL password, right-click **Databases**, choose **Create > Database**, type `patientcase_dev` as the name, and click **Save**.
+
+**Option B: command line.**
+
+```bash
+psql -U postgres -c "CREATE DATABASE patientcase_dev;"
+```
+
+It asks for your PostgreSQL password and should print `CREATE DATABASE`.
+
+### Step 4. Create the settings file
+
+The app reads its settings from a file called `server/.env`. Create it by copying the example:
+
+```bash
+# Windows PowerShell
+copy .env.example server\.env
+
+# Mac / Linux
+cp .env.example server/.env
+```
+
+Open `server/.env` in any text editor and change **two lines**, replacing `YOUR_PASSWORD` with the PostgreSQL password from step 1:
+
+```
+DATABASE_URL=postgres://postgres:YOUR_PASSWORD@localhost:5432/patientcase_dev
+TEST_ADMIN_DATABASE_URL=postgres://postgres:YOUR_PASSWORD@localhost:5432/postgres
+```
+
+Leave everything else as it is. The defaults are correct for a local demo. (If your password contains characters such as `@`, `/` or `#`, write them URL-encoded, for example `@` as `%40`.) `server/.env` is git-ignored, so your password is never committed.
+
+### Step 5. Install the libraries and prepare the database
+
+```bash
+npm run setup
+```
+
+This one command does three things, in order: installs every library (`npm install`), creates all database tables (`npm run migrate`), and adds the demo departments and demo staff, doctor and admin accounts (`npm run seed`). It can take a few minutes the first time. It is finished when you see lines ending in:
+
+```
+Done: 13 migration(s) applied.
+Seeded departments and test accounts: staff.test, doctor.test, admin.test ...
+```
+
+(The migration count grows as the project grows. On a second run you will see `Database is up to date.`, which is fine.)
+
+### Step 6. (Optional) Turn on the Google Gemini AI features
+
+**Skip this step if you only want to see the app work.** Without a key the app uses fixed rules for the interview questions, the overview and the possible-conditions list, and everything still works end to end.
+
+With a key, Gemini writes the follow-up interview questions, the overview, and extra suggestions for the doctor.
+
+1. Create a free key at https://aistudio.google.com/apikey.
+2. In `server/.env`, add or edit these lines (remove the `#` at the start of a line to switch it on):
+
+```
+GEMINI_API_KEY=paste-your-key-here
+GEMINI_MODEL=gemini-3-flash-preview
+AI_INTERVIEW_PROVIDER=gemini
+AI_PROVIDER=gemini
+DIFFERENTIAL_PROVIDER=gemini
+```
+
+3. Save the file. If the server is already running (step 7), it restarts by itself.
+
+Notes: the free tier allows only about 20 requests per model per day, after which the app quietly falls back to the fixed rules. Only de-identified facts (no name, number or date of birth) are sent. Never commit your key; `server/.env` is git-ignored.
+
+### Step 7. Start the app
+
+```bash
+npm run dev
+```
+
+Leave this terminal open; it keeps both the API and the web app running. You should see a blue `api` line saying the server is listening on port 4000 and a green `web` line with `Local: http://localhost:5173/`.
+
+**Check it works:**
+1. Open http://localhost:4000/api/health in a browser. You should see `{"ok":true,"database":"up"}`.
+2. Open **http://localhost:5173**. The landing page with the three portals should appear.
+
+To stop the app, press `Ctrl + C` in that terminal. To start it again later, you only need `npm run dev` (steps 1 to 5 are one-time).
+
+### Step 8. Take a first walk through the app
+
+The demo accounts below are synthetic and exist only on your computer.
+
+| Portal | Where | Username | Password |
+|---|---|---|---|
+| Patient | http://localhost:5173/patient | none; register as a new patient | none |
+| Staff | http://localhost:5173/staff | `staff.test` | `staff-demo-pass` |
+| Doctor | http://localhost:5173/doctor | `doctor.test` | `doctor-demo-pass` |
+| Admin | http://localhost:5173/admin | `admin.test` | `admin-demo-pass` |
+
+A good first run, about five minutes:
+
+1. **As a patient** (`/patient`): choose a language, choose "I am new", enter any 10-digit mobile number such as `9876543210`. The one-time code is **shown on the screen** in development (no SMS is sent); type it in. Fill in a name and age, accept the consent, then answer the interview. For voice, allow the microphone when the browser asks, or just tap the options. In the "reason for the visit" box try something like *"I have fever and a cough for three days"*, then answer the questions and finish. Documents are optional; you can skip them.
+2. **As staff** (use a second browser window or a private window so you stay signed in as both): sign in and open **Alerts** and **Queue**. The patient appears in the queue. If the patient mentioned an emergency symptom, or pressed the red "I need urgent help" button, a priority alert appears here live.
+3. **As a doctor:** sign in, open **Workspace**, and click the patient. You get the summary with the source of each line, the overview, the **Possible conditions to consider** list, and any alerts. The case only becomes "Ready" after the patient presses submit.
+4. **As admin:** sign in to manage accounts and departments, switch **AYUSH mode** on per department, and view the audit log.
+
+### Troubleshooting
+
+| What you see | What it means and how to fix it |
+|---|---|
+| `node: bad option: --env-file-if-exists` or similar | Your Node.js is too old. Install Node 22 or newer (step 1) and open a new terminal. |
+| `DATABASE_URL is not set` | The settings file is missing or in the wrong place. It must be exactly `server/.env` (not the project root). Redo step 4. |
+| `password authentication failed for user "postgres"` | The password in `server/.env` is not your PostgreSQL password. Fix both lines in step 4. |
+| `database "patientcase_dev" does not exist` | Step 3 was skipped. Create the database, then run `npm run migrate`. |
+| `ECONNREFUSED 127.0.0.1:5432` | PostgreSQL is not running. Start it (Windows: Services, "postgresql-x64-..." then Start; Mac: Postgres app or `brew services start postgresql`). |
+| Browser says "cannot reach the server" or the page loads but nothing works | The API is not running. Check that `npm run dev` is still running in a terminal and that http://localhost:4000/api/health answers. |
+| `EADDRINUSE` / port 4000 or 5173 already in use | Another program, or an old copy of this app, is using the port. Close it, or change `PORT` in `server/.env` (and the proxy port in `web/vite.config.js`). |
+| Voice does not work or the microphone is silent | Use Chrome or Edge, allow the microphone, and make sure the device has a voice installed for Hindi or Marathi (Windows: Settings > Time and language > Speech). Tapping the options always works. |
+| First photo or PDF upload is slow | The text reader (Tesseract) downloads its English, Hindi and Marathi language data the first time it is used, so it needs an internet connection once. |
+| Changes to `server/.env` do not take effect | Stop the app with `Ctrl + C` and run `npm run dev` again. |
+| Want to start again with an empty database | In pgAdmin, drop `patientcase_dev` and recreate it (step 3), then run `npm run migrate` and `npm run seed`. |
+
+If something else goes wrong, copy the last lines of the terminal output when you ask for help; they usually name the problem.
+
+### Checking that everything is healthy (optional)
+
+```bash
+npm test          # all server and web tests (needs TEST_ADMIN_DATABASE_URL from step 4)
+npm run lint      # code style check
+npm run build     # production build of the web app
+```
+
+All three should finish without errors. The tests create and delete their own temporary databases, so the PostgreSQL user must be allowed to create databases (the default `postgres` user is).
+
 ## Project status (as of 2026-11-11)
 
 **Overall: about half complete.** The software is largely built and tested; the proof that it is safe and useful in a hospital is still ahead. The numbers come from the tracker workbook ([docs/PatientCase_AI_Phase_Tracker.xlsx](docs/PatientCase_AI_Phase_Tracker.xlsx), sheet **Progress**, which recalculates by formula when a status changes).
@@ -18,7 +190,7 @@ The product requirements and build plan are in [docs/PatientCase_AI_PRD.md](docs
 | Hospital acceptance criteria (PRD Section 19) | 0 | 10 | 0% |
 | **Overall (equal weights; change them in the workbook)** | | | **51%** |
 
-Extra features built after the PRD (sheet **Post-PRD work**): 13 of 19 done, 2 in progress, 1 blocked, 3 not started. They are not counted in the overall figure.
+Extra features built after the PRD (sheet **Post-PRD work**): 14 of 20 done, 2 in progress, 1 blocked, 3 not started. They are not counted in the overall figure.
 
 **Built and tested here (273 server tests, 43 web tests, lint and build pass):** the four role-separated portals; registration, consent and audit; the voice and touch interview, now AI-led with a fixed-tree fallback; red flags, the urgent-help button and the emergency word scan; multi-file document reading and cross-document analysis; the doctor's summary, live view, overview and possible-conditions list; AYUSH mode; FHIR delivery and ABHA linking against stand-ins; the admin console and monitoring.
 
@@ -41,30 +213,6 @@ Where each item stands is in the workbook: **Progress** (one page), **Post-PRD w
 | `web/src/i18n/` | `en.json`, `hi.json`, `mr.json`: every user-facing string (no hard-coded text) |
 | `docs/` | PRD, tracker, and operational notes |
 | `.github/workflows/ci.yml` | Lint, migration check, tests and build on every merge |
-
-## Prerequisites
-
-- Node.js 22 or newer
-- PostgreSQL 14 or newer running locally (the database user needs permission to create databases for the tests)
-
-## Local setup (one sitting)
-
-1. Create the app database, for example `patientcase_dev` (pgAdmin, or `createdb patientcase_dev`).
-2. Copy `.env.example` to `server/.env` and fill in `DATABASE_URL` and `TEST_ADMIN_DATABASE_URL` with your PostgreSQL password. `server/.env` is git-ignored.
-3. Run:
-
-```bash
-npm run setup     # installs packages, applies migrations, seeds departments and test accounts
-npm run dev       # API on http://localhost:4000, web on http://localhost:5173
-```
-
-Open http://localhost:5173. Test accounts (synthetic, from `server/.env` or the defaults in `.env.example`):
-
-| Portal | Username | Password |
-|---|---|---|
-| Staff | `staff.test` | `staff-demo-pass` |
-| Doctor | `doctor.test` | `doctor-demo-pass` |
-| Patient | none | open `/patient` and register: the mock OTP code is shown on screen in development (see below) |
 
 ## Commands
 
@@ -234,6 +382,7 @@ The doctor's Summary tab shows a short ranked list of conditions to consider, wi
 - **Rule-based knowledge base** (`server/config/conditions.v1.js`, 48 common outpatient conditions): scores each condition from the structured answers, the symptoms in the patient's own words (including answers to questions the AI interviewer wrote), and out-of-range lab flags in their files. Conditions that are dangerous if missed are flagged and kept visible. It also shows a live list for a patient who is still answering.
 - **Optional Gemini layer:** set `DIFFERENTIAL_PROVIDER=gemini` (uses `GEMINI_API_KEY` and `GEMINI_MODEL`). Gemini may agree, disagree or add conditions from de-identified facts; its reply is discarded if it recommends treatment, doses or tests, or states a diagnosis as certain. Each item says whether the rules, the AI or both suggested it.
 - **Doctor only:** never shown to the patient or staff, and not in the saved summary or the FHIR record. The audit log records counts only.
+- **Tested:** every one of the 48 conditions has a patient story run through the real interview (`server/test/fixtures/condition-scenarios.js`), and the results are in [docs/PatientCase_AI_Condition_Test_Results.xlsx](docs/PatientCase_AI_Condition_Test_Results.xlsx): 48 of 48 show the right condition first on typical stories, 9 of 10 harder cases behave as expected, and Gemini was sampled on 13. The stories are written by the developers, so this is not real-world accuracy. Re-run with `node --env-file=.env server/scripts/run-condition-scenarios.mjs`.
 - **The knowledge base is a developer draft** that no clinician has reviewed. `node server/scripts/export-conditions.js` writes `docs/differential-review.md` for review. Check whether this counts as clinical decision support software under medical-device rules before real use.
 
 ## Emergency detection beyond the rules

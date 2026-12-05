@@ -142,6 +142,9 @@ test('the model\'s names are matched to the knowledge base, and the two lists me
   assert.equal(matchCondition('Acute coronary syndrome (heart attack)'), 'acs');
   assert.equal(matchCondition('Kidney stone'), 'renal_colic');
   assert.equal(matchCondition('Something very rare'), null);
+  assert.equal(matchCondition('Viral hepatitis'), 'hepatitis', 'a word shared with another entry (viral) does not pull it in');
+  assert.equal(matchCondition('Drug allergy'), null);
+  assert.equal(matchCondition('Influenza (flu)'), 'viral_fever');
   const rules = rankConditions(extractFeatures({ answers: { 'cc.main': v('chest_pain'), 'pain.associated': v(['sweating']), 'pain.character': v('pressure'), 'pain.exacerbating': v(['exertion']) }, patient: { age: 60, sex: 'male' } }));
   const merged = mergeItems(rules, [
     { name: 'Acute coronary syndrome', confidence: 'high', cantMiss: true, supporting: ['Pain on effort'], against: [], ask: ['Any arm pain?'] },

@@ -71,7 +71,7 @@ export const CONDITIONS = [
     group: 'chest', aka: ['copd', 'chronic bronchitis', 'emphysema'],
     anchors: ['s.cough', 's.breathless'],
     for: { 's.cough': 1.5, 'cough.wet': 1, 'dur.chronic': 1.5, 'tob.current': 2, 'tob.past': 1, 'age.ge50': 1, 's.breathless': 1.5, 's.wheeze': 1 },
-    against: { 'age.child': 2, 'age.young': 1 },
+    against: { 'age.child': 2, 'age.young': 1, 's.leg_swelling': 1.5 },
     ask: ['How many years has the person smoked or been exposed to smoke or dust?', 'Is the cough mostly in the morning with phlegm?'],
   }),
   c('heart_failure', ['Heart failure', 'हृदय की विफलता', 'हृदय निकामी होणे'], {
@@ -83,7 +83,7 @@ export const CONDITIONS = [
   }),
   // ---- fever and infections ----
   c('viral_fever', ['Viral fever or flu-like illness', 'वायरल बुखार या फ्लू जैसी बीमारी', 'विषाणूजन्य ताप किंवा फ्लूसारखा आजार'], {
-    group: 'fever', aka: ['viral fever', 'viral', 'flu', 'influenza', 'influenza-like illness'],
+    group: 'fever', aka: ['viral fever', 'flu', 'influenza', 'influenza-like illness'],
     anchors: ['s.fever'],
     for: { 's.fever': 2, 's.body_ache': 1.5, 's.sore_throat': 1, 's.cough': 1, 's.runny_nose': 1, 'dur.acute': 1, 's.headache': 0.5, 's.fatigue': 0.5 },
     against: { 'f.rash': 1, 'dur.m1': 2, 's.neck_stiffness': 3 },
@@ -139,7 +139,7 @@ export const CONDITIONS = [
     ask: ['Is there a blocked or runny nose, sneezing and a mild sore throat?', 'Any breathlessness or high fever?'],
   }),
   c('allergic_rhinitis', ['Allergic rhinitis (hay fever)', 'एलर्जिक राइनाइटिस', 'ॲलर्जिक नासिकाशोथ'], {
-    group: 'fever', aka: ['allergic rhinitis', 'hay fever', 'allergy'],
+    group: 'fever', aka: ['allergic rhinitis', 'hay fever'],
     anchors: ['s.sneezing', 's.runny_nose'],
     for: { 's.sneezing': 2, 's.runny_nose': 2, 's.itching': 1, 'dur.chronic': 1, 's.cough': 0.5, 'pmh.asthma': 0.5 },
     against: { 's.fever': 2 },
@@ -163,7 +163,7 @@ export const CONDITIONS = [
   c('gastritis_pud', ['Gastritis or stomach ulcer', 'गैस्ट्राइटिस या पेट का अल्सर', 'जठरदाह किंवा पोटातील व्रण'], {
     group: 'abdomen', aka: ['gastritis', 'peptic ulcer', 'ulcer', 'pud', 'dyspepsia'],
     anchors: ['s.abd_pain', 's.acidity'],
-    for: { 's.abd_pain': 2, 'pc.burning': 1.5, 'ex.eating': 1.5, 's.nausea': 1, 's.acidity': 1.5, 's.vomiting': 0.5, 'tob.current': 0.5, 'alc.regular': 1, 'rl.medicine': 0.5 },
+    for: { 's.abd_pain': 2, 'pc.burning': 1.5, 'ex.eating': 1.5, 's.nausea': 1, 's.acidity': 1.5, 's.vomiting': 0.5, 'tob.current': 0.5, 'alc.regular': 1, 'rl.medicine': 0.5, 'ex.empty_stomach': 1.5, 'ex.spicy': 1, 'drug.nsaid': 1 },
     against: { 's.fever': 1, 's.weight_loss': 0.5 },
     ask: ['Is the pain in the upper middle stomach, worse on an empty stomach or after meals?', 'Any black stools or vomiting blood?', 'Painkiller, alcohol or tobacco use?'],
   }),
@@ -177,7 +177,7 @@ export const CONDITIONS = [
   c('biliary', ['Gallstones or gallbladder pain', 'पित्त की पथरी या पित्ताशय का दर्द', 'पित्ताशयातील खडे किंवा पित्ताशयाचे दुखणे'], {
     group: 'abdomen', aka: ['gallstones', 'gallbladder', 'biliary colic', 'cholecystitis'],
     anchors: ['s.abd_pain'],
-    for: { 's.abd_pain': 2, 'ex.eating': 2, 's.nausea': 1, 's.vomiting': 1, 'pain.radiates': 1, 'sex.female': 1, 'age.mid': 1, 'pc.cramping': 0.5, 's.fever': 0.5, 's.jaundice': 1 },
+    for: { 's.abd_pain': 2, 'ex.eating': 2, 's.nausea': 1, 's.vomiting': 1, 'pain.radiates': 1, 'sex.female': 1, 'age.mid': 1, 'pc.cramping': 0.5, 's.fever': 0.5, 's.jaundice': 1, 's.ruq': 2.5, 'ex.fatty': 1.5 },
     against: { 's.diarrhoea': 1 },
     ask: ['Does the pain come after fatty meals, in the upper right abdomen or under the ribs?', 'Does it spread to the right shoulder?', 'Examine for right upper abdominal tenderness and jaundice.'],
   }),
@@ -210,7 +210,7 @@ export const CONDITIONS = [
     ask: ['Is the pain severe, in waves, from the side of the back towards the groin?', 'Does the person keep moving because they cannot get comfortable?', 'Any blood in the urine, fever or past stones?'],
   }),
   c('hepatitis', ['Jaundice or liver inflammation (hepatitis)', 'पीलिया या लिवर की सूजन (हेपेटाइटिस)', 'कावीळ किंवा यकृताचा दाह (हिपॅटायटिस)'], {
-    group: 'abdomen', cantMiss: true, aka: ['hepatitis', 'jaundice', 'liver', 'liver disease'],
+    group: 'abdomen', cantMiss: true, aka: ['hepatitis', 'jaundice', 'liver inflammation'],
     anchors: ['s.jaundice'],
     for: { 's.jaundice': 3, 's.fatigue': 1, 's.abd_pain': 1, 's.nausea': 1, 's.vomiting': 1, 's.fever': 1, 's.appetite_loss': 1, 'alc.regular': 1, 'lab.liver_high': 3 },
     against: {},
@@ -278,13 +278,13 @@ export const CONDITIONS = [
     group: 'back', aka: ['mechanical back pain', 'muscle strain', 'back strain', 'lumbago', 'back pain'],
     anchors: ['s.back_pain'],
     for: { 's.back_pain': 2.5, 'ex.movement': 2, 'rl.rest': 1.5, 'pc.dull': 1, 'back.injury': 1.5, 'pain.gradual': 0.5, 'age.mid': 0.5 },
-    against: { 'back.bladder': 3, 'back.leg_numb': 1.5, 's.fever': 1, 's.weight_loss': 1.5 },
+    against: { 'back.bladder': 3, 'back.leg_numb': 1.5, 's.fever': 1, 's.weight_loss': 1.5, 'pain.radiates': 1.5, 'n.numbness': 1 },
     ask: ['Is the pain worse with bending or lifting, and eased by rest?', 'Any heavy lifting, long sitting or a recent strain?', 'Examine the spine, muscle spasm and straight leg raising.'],
   }),
   c('disc_sciatica', ['Slipped disc or sciatica', 'डिस्क खिसकना या साइटिका', 'डिस्क सरकणे किंवा सायटिका'], {
     group: 'back', aka: ['disc prolapse', 'slipped disc', 'sciatica', 'radiculopathy', 'pid'],
     anchors: ['s.back_pain'],
-    for: { 's.back_pain': 2, 'back.leg_numb': 3, 'pain.radiates': 2, 'ex.movement': 1, 'pc.sharp': 1, 'pc.burning': 1, 'age.young': 0.5, 'age.mid': 0.5 },
+    for: { 's.back_pain': 2, 'back.leg_numb': 3, 'pain.radiates': 2, 'ex.movement': 1, 'pc.sharp': 1, 'pc.burning': 1, 'age.young': 0.5, 'age.mid': 0.5, 'n.numbness': 1.5 },
     against: { 'back.bladder': 1 },
     ask: ['Does the pain shoot down the leg below the knee, with tingling or numbness?', 'Any weakness in the foot or leg?', 'Examine straight leg raising and leg power and sensation.'],
   }),
@@ -353,7 +353,7 @@ export const CONDITIONS = [
     ask: ['Did it start after a new food, medicine or contact?', 'Any swelling of lips, face or throat, or difficulty breathing? (this is an emergency)', 'Examine the skin and check breathing.'],
   }),
   c('anxiety', ['Anxiety-related symptoms', 'चिंता से जुड़े लक्षण', 'चिंतेशी संबंधित लक्षणे'], {
-    group: 'general', aka: ['anxiety', 'panic attack', 'stress', 'panic'],
+    group: 'general', aka: ['anxiety', 'panic attack'],
     anchors: ['s.palpitations', 's.dizziness'],
     for: { 's.palpitations': 2, 's.dizziness': 1, 's.chest_pain': 0.5, 'a.sweating': 0.5, 's.breathless': 0.5, 'dur.chronic': 1, 'age.young': 1, 'pain.comes_goes': 1 },
     against: { 'ex.exertion': 1.5, 'age.old': 1, 'pmh.heart': 1.5 },

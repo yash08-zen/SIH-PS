@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PatientCase_AI handout</title>
+<!-- Edit the bracketed placeholders (college, department, academic year, students, guide) and print to PDF: A4, landscape, margins None, background graphics on. -->
+<style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Times New Roman", Times, serif; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+.page { width: 297mm; height: 210mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; padding: 6mm 7mm; background: #fff; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.box { border: 1.6px solid #c0392b; padding: 1.8mm 2.8mm; background: #fff; }
+.box h2 { font-size: 10pt; font-weight: 800; text-transform: uppercase; margin-bottom: .6mm; letter-spacing: .2px; }
+.box p, .box li { font-size: 8.9pt; line-height: 1.3; text-align: justify; }
+.box ol, .box ul { padding-left: 4.6mm; }
+.box li { margin: .35mm 0; }
+.header { background: linear-gradient(180deg, #7db4e6, #5a9bd4); height: 26mm; position: relative; text-align: center; padding-top: 1.8mm; }
+.header .logo { position: absolute; left: 6mm; top: 2.5mm; width: 23mm; height: 20mm; border: 1.2px dashed #1a3d66; color: #1a3d66; font-size: 7pt; display: grid; place-items: center; text-align: center; font-family: Arial, sans-serif; background: rgba(255,255,255,.35); }
+.header .l1 { font-weight: 800; font-size: 11pt; } .header .l2 { font-weight: 800; font-size: 9.6pt; } .header .l3 { font-weight: 700; font-size: 8.6pt; }
+.header .title { color: #c0392b; font-weight: 800; font-size: 10.6pt; margin: .3mm 0; }
+.header .l4 { font-weight: 700; font-size: 8.8pt; }
+.p1 .abstract { margin-top: 0; }
+.p1 .cols { display: grid; grid-template-columns: 1.02fr 1fr; gap: 2.8mm; margin-top: 2.8mm; }
+.p1 .left { display: grid; gap: 2.6mm; align-content: start; }
+.arch img { display: block; width: 100%; max-height: 124mm; object-fit: contain; margin: 0 auto; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.2mm; }
+.shot { border: 1.6px solid #c0392b; padding: 1.6mm; text-align: center; background: #fff; }
+.shot .img { height: 53mm; overflow: hidden; border: 1px solid #ccc; position: relative; }
+.shot img { position: absolute; width: 100%; left: 0; }
+.shot .cap { font-weight: 800; font-size: 9.5pt; margin-top: 1.2mm; }
+.p2 .cols { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3.2mm; margin-top: 3.2mm; }
+.p2 .col { display: grid; gap: 3mm; align-content: start; }
+.refs p { font-size: 6.8pt; line-height: 1.22; text-align: left; margin: .4mm 0; padding-left: 5mm; text-indent: -5mm; }
+.small { font-size: 8.4pt !important; }
+</style></head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<section class="page p1">
+  <div class="header">
+    <div class="logo">[College logo]</div>
+    <div class="l1">[Your College Name]</div>
+    <div class="l2">Department of [Your Department]</div>
+    <div class="l3">Academic Year: [20XX – XX]</div>
+    <div class="title">PatientCase_AI: An AI-Powered Patient Case-Taking System for Hospital OPDs</div>
+    <div class="l4">Name of Students: [Student names]</div>
+    <div class="l4">Name of Guide: [Guide's name]</div>
+  </div>
+
+  <div class="box abstract" style="margin-top:2.6mm">
+    <h2>Abstract</h2>
+    <p>PatientCase_AI is a patient-facing case-taking platform for hospital outpatient departments (OPDs). Patients record their own medical history before meeting the doctor, by speaking or tapping, in English, Hindi or Marathi. The system asks follow-up questions that fit what each patient says, reads uploaded prescriptions and lab reports, and raises instant alerts for emergency symptoms. The doctor receives a structured summary with a source for every line, an overview, and a short list of possible conditions to consider, and then accepts, amends or rejects it. The doctor always makes the final decision. Consent, privacy and a full audit trail are built in, with FHIR-based delivery to hospital systems.</p>
+  </div>
+
+  <div class="cols">
+    <div class="left">
+      <div class="box">
+        <h2>Introduction</h2>
+        <p>In Indian government hospitals a doctor may see thousands of patients a day, with only a few minutes for each. History taking, the most important step in diagnosis, gets rushed, and patients' old reports often go unread. Hospital software records only names and appointments, and mobile apps exclude elderly, rural and low-literacy patients. PatientCase_AI moves history taking to the waiting area. Following work on adaptive questionnaires [1] and digital history-taking assistants [2], [3], patients answer in their own language by voice or touch, with large icons and spoken prompts. Every answer is checked for emergencies, and a clear, source-referenced summary is prepared for the doctor. This saves consultation time, reduces missed allergies and medicines, and brings paper records into digital form.</p>
+      </div>
+      <div class="box">
+        <h2>Application</h2>
+        <ol>
+          <li>Collects a complete patient history in the waiting area before the consultation, in the patient's own language.</li>
+          <li>Gives the doctor a ready summary, an overview and possible conditions to consider, so more consultation time goes to examination.</li>
+          <li>Alerts staff at once when answers suggest an emergency, so urgent patients are not left in the queue.</li>
+          <li>Digitises old prescriptions and lab reports and prepares records for the hospital system and ABHA in FHIR format [6], [7].</li>
+        </ol>
+      </div>
+      <div class="box">
+        <h2>Modules</h2>
+        <ol>
+          <li><b>Patient Portal and Consent:</b> registration, mobile OTP, four separate revocable consents, three languages.</li>
+          <li><b>Voice and Touch Interview Engine:</b> adaptive AI follow-up questions, always-asked safety questions, red-flag rules and an urgent-help button.</li>
+          <li><b>Document Digitisation and Analysis:</b> photo quality check, OCR [4], [5], extraction of medicines and lab values, timeline, medicine and lab checks.</li>
+          <li><b>Doctor Dashboard:</b> live queue, summary with sources, AI overview, possible conditions, accept / amend / reject.</li>
+          <li><b>Staff, Admin and Integration:</b> alerts and help requests, user management, audit log, dashboards, FHIR delivery.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="box arch" style="padding-bottom:1mm">
+      <h2>System Architecture</h2>
+      <img src="assets/architecture.png" alt="System architecture">
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PAGE 2 ============================ -->
+<section class="page p2">
+  <div class="shots">
+    <div class="shot"><div class="img"><img src="assets/patient-interview.png" style="top:-2mm" alt=""></div><div class="cap">Patient Interview Page</div></div>
+    <div class="shot"><div class="img"><img src="assets/doctor-dashboard.png" style="width:190%; left:-91%; top:0" alt=""></div><div class="cap">Doctor Dashboard: Possible Conditions</div></div>
+    <div class="shot"><div class="img"><img src="assets/staff-alerts.png" style="top:-1mm" alt=""></div><div class="cap">Staff Priority Alerts</div></div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="box">
+        <h2>Hardware Requirements:</h2>
+        <ul>
+          <li>Intel Core i5 processor (or equivalent)</li>
+          <li>8 GB RAM</li>
+          <li>256 GB / 512 GB SSD</li>
+          <li>Stable high-speed internet connection (needed for the AI features)</li>
+          <li>Microphone and speakers or headset (for voice)</li>
+          <li>Smartphone or camera (to photograph documents)</li>
+          <li>Touchscreen terminal or kiosk (optional, for hospital use)</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Conclusion:</h2>
+        <p>PatientCase_AI shows that a patient's history can be captured before the consultation, in the patient's own language, by voice or touch. The system builds a structured summary with a source for every line, raises early alerts for emergencies, and gives the doctor possible conditions to consider, while the doctor stays in control [12]. The prototype has been tested with more than 270 automated tests, and all 48 built-in conditions were checked with patient stories. Consent, privacy and auditing are built in, following national and international guidance [8]–[11]. It needs clinical review and a hospital pilot before real use, but it offers a practical path to faster, safer and more inclusive consultations.</p>
+      </div>
+      <div class="box">
+        <h2>Future Scope:</h2>
+        <ul>
+          <li>Clinical review and a supervised pilot in a hospital department.</li>
+          <li>More regional languages, and a hospital-hosted Bhashini / AI4Bharat speech service.</li>
+          <li>Connection to real ABDM, hospital system and SMS services.</li>
+          <li>Reading handwritten prescriptions, and more conditions and specialities.</li>
+          <li>Running the AI model inside the hospital for better privacy; a mobile app and kiosk version.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="box">
+        <h2>Software Requirements:</h2>
+        <ul>
+          <li>Windows 10 / 11</li>
+          <li>Node.js 20 or later (backend)</li>
+          <li>PostgreSQL 15 or later (database)</li>
+          <li>React 19 with Vite (frontend)</li>
+          <li>Web browser: Google Chrome / Microsoft Edge</li>
+          <li>Google Gemini API key (optional, for the AI features)</li>
+        </ul>
+      </div>
+      <div class="box refs">
+        <h2>References:</h2>
+        <p>[1] J.-B. Lamy, A. Mouazer, R. Léguillon, R. Lelong, S. Darmoni, K. Sedki, S. Dubois, and H. Falcoff, “Adaptive questionnaires for facilitating patient data entry in clinical decision support systems: methods and application to STOPP/START v2,” <i>BMC Medical Informatics and Decision Making</i>, vol. 24, art. 326, 2024, doi: 10.1186/s12911-024-02742-6.</p>
+        <p>[2] N. Verma, B. Buch, R. S. Pandya, R. Taralekar, I. Masand, H. Rangparia, J. M. Katira, and S. Acharya, “Evaluation and significance of a digital assistant for patient history-taking and physical examination in telemedicine,” <i>Oxford Open Digital Health</i>, vol. 2, oqae008, 2024, doi: 10.1093/oodh/oqae008.</p>
+        <p>[3] S. Haug, E. Currle, and K. Weber, “Acceptance of medical history-taking supported by artificial intelligence and chatbots: A population-based survey in Germany,” <i>Healthcare</i>, vol. 14, no. 7, art. 905, 2026, doi: 10.3390/healthcare14070905.</p>
+        <p>[4] R. Smith, “An overview of the Tesseract OCR engine,” in <i>Proc. Ninth Int. Conf. Document Analysis and Recognition (ICDAR)</i>, 2007, pp. 629–633, doi: 10.1109/ICDAR.2007.4376991.</p>
+        <p>[5] M. Ponnuru, S. Ponmalar, A. Likhitha, T. B. Sree, and G. C. G. Chaitanya, “Image-based extraction of prescription information using OCR-Tesseract,” <i>Procedia Computer Science</i>, vol. 235, pp. 1077–1086, 2024, doi: 10.1016/j.procs.2024.04.102.</p>
+        <p>[6] Health Level Seven International, “FHIR Release 5: Overview,” HL7 FHIR Specification, 2023. [Online]. Available: https://fhir.hl7.org/fhir/overview.html</p>
+        <p>[7] Ministry of Health and Family Welfare, Government of India, “Electronic Health Record (EHR) Standards for India,” 2016. [Online]. Available: https://www.mohfw.gov.in/sites/default/files/EMR-EHR_Standards_for_India_as_notified_by_MOHFW_2016_0.pdf</p>
+        <p>[8] World Health Organization, <i>Ethics and Governance of Artificial Intelligence for Health: WHO Guidance</i>. Geneva, Switzerland: WHO, 2021, ISBN: 978-92-4-002920-0.</p>
+        <p>[9] Government of India, “The Digital Personal Data Protection Act, 2023 (No. 22 of 2023),” Ministry of Law and Justice, New Delhi, 2023.</p>
+        <p>[10] National Health Authority, Government of India, “Ayushman Bharat Digital Mission.” [Online]. Available: https://abdm.gov.in</p>
+        <p>[11] Indian Council of Medical Research, “Ethical Guidelines for Application of Artificial Intelligence in Biomedical Research and Healthcare,” ICMR, New Delhi, 2023.</p>
+        <p>[12] S. Amershi et al., “Guidelines for human-AI interaction,” in <i>Proc. CHI Conf. Human Factors in Computing Systems</i>, 2019, pp. 1–13, doi: 10.1145/3290605.3300233.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</body></html>
