@@ -1,0 +1,10 @@
+node_modules
+.env
+.env.*
+.data
+.claude
+docs
+server/test
+server/scripts
+server/*.traineddata
+*.log

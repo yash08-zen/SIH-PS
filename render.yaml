@@ -1,0 +1,61 @@
+# Render Blueprint for the API and its database. The web app is deployed separately on Vercel (see vercel.json and README.md, "Deploying").
+# New > Blueprint on https://render.com, pick this repository, and fill in the values marked "sync: false".
+# This is a DEMO / STAGING deployment (synthetic data, mock OTP shown on screen, stand-in hospital and ABDM connectors).
+# Do not use it for real patients: the application refuses NODE_ENV=production while those stand-ins are on.
+databases:
+  - name: patientcase-db
+    plan: free
+    databaseName: patientcase
+    user: patientcase
+
+services:
+  - type: web
+    name: patientcase-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --workspace server --include-workspace-root
+    # Creates the tables and demo accounts on every start; both are safe to repeat (migrations are recorded, accounts are only added if missing).
+    startCommand: npm run migrate && npm run seed && npm run start --workspace server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: staging
+      - key: DATABASE_URL
+        fromDatabase:
+          name: patientcase-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        sync: false          # 64 hex characters: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      - key: HASH_KEY
+        sync: false          # 64 hex characters, a different value
+      - key: TRUST_PROXY
+        value: "2"           # Vercel and Render are each a proxy in front of the API
+      - key: OTP_PROVIDER
+        value: mock
+      - key: ABDM_MODE
+        value: stub
+      - key: HIS_MODE
+        value: mock
+      - key: SEED_STAFF_PASSWORD
+        sync: false
+      - key: SEED_DOCTOR_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      # Optional AI features. Leave GEMINI_API_KEY empty to use the fixed question tree and rule-based text.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3-flash-preview
+      - key: AI_INTERVIEW_PROVIDER
+        value: rules         # set to gemini after adding GEMINI_API_KEY
+      - key: AI_PROVIDER
+        value: rules
+      - key: DIFFERENTIAL_PROVIDER
+        value: rules
+      - key: PG_POOL_MAX
+        value: "8"

@@ -48,6 +48,9 @@ function readCookie(req, name) {
 export function createApp({ pool, jwtSecret, crypto, otp = createMockOtpProvider(), abdm = createStubAbdmProvider(), exposeDevCode = false,
   redFlags, narration = createRuleNarrationMapper(), documents, analysisDelayMs, requireMfa = false, aiProvider, aiInterviewer, speechProvider, differentialProvider, integration, loginLimiter = createLoginLimiter(), reportPool = pool, notifier, opsToken = process.env.OPS_TOKEN, monitorIntervalMs = 30_000 }) {
   const app = express();
+  // Behind a hosting proxy (Vercel in front of Render, for example) every request arrives from the proxy, so without this the sign-in limiter
+  // would count all users as one address. TRUST_PROXY is the number of proxies in front of the API (default none, as when run locally).
+  if (process.env.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY);
   const docs = documents ?? createDocuments({ pool, crypto });
   // Cross-document analysis (Phase 5): rebuilt whenever a file finishes, is added, removed, replaced or reordered, or a medicine or allergy answer changes.
   const analysis = createAnalysisService({ pool, ...(analysisDelayMs != null ? { delayMs: analysisDelayMs } : {}) });

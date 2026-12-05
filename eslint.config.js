@@ -5,7 +5,7 @@ import react from 'eslint-plugin-react';
 export default [
   { ignores: ['**/dist/**', '**/node_modules/**'] },
   js.configs.recommended,
-  { files: ['server/**/*.js', 'server/**/*.mjs', 'eslint.config.js', 'web/vite.config.js', 'web/test/**/*.js', 'web/scripts/**/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['server/**/*.js', 'server/**/*.mjs', 'eslint.config.js', 'web/vite.config.js', 'web/test/**/*.js', 'web/scripts/**/*.js', 'docs/**/*.mjs'], languageOptions: { globals: { ...globals.node, WebSocket: 'readonly' } } },
   {
     files: ['web/src/**/*.{js,jsx}'],
     plugins: { react },

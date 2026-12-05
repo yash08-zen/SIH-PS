@@ -192,7 +192,7 @@ All three should finish without errors. The tests create and delete their own te
 
 Extra features built after the PRD (sheet **Post-PRD work**): 14 of 20 done, 2 in progress, 1 blocked, 3 not started. They are not counted in the overall figure.
 
-**Built and tested here (273 server tests, 43 web tests, lint and build pass):** the four role-separated portals; registration, consent and audit; the voice and touch interview, now AI-led with a fixed-tree fallback; red flags, the urgent-help button and the emergency word scan; multi-file document reading and cross-document analysis; the doctor's summary, live view, overview and possible-conditions list; AYUSH mode; FHIR delivery and ABHA linking against stand-ins; the admin console and monitoring.
+**Built and tested here (277 server tests, 43 web tests, lint and build pass):** the four role-separated portals; registration, consent and audit; the voice and touch interview, now AI-led with a fixed-tree fallback; red flags, the urgent-help button and the emergency word scan; multi-file document reading and cross-document analysis; the doctor's summary, live view, overview and possible-conditions list; AYUSH mode; FHIR delivery and ABHA linking against stand-ins; the admin console and monitoring.
 
 **Still open (needs people or other parties):**
 - A clinician has not reviewed the red-flag rules, emergency words, the 48 possible conditions or the question bank; native speakers have not reviewed the Hindi and Marathi.
@@ -223,6 +223,43 @@ Where each item stands is in the workbook: **Progress** (one page), **Post-PRD w
 | `npm test` | Server tests (create a throw-away database each, so they need `TEST_ADMIN_DATABASE_URL`) and web design tests |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build of the web app |
+
+## Deploying (Vercel for the web app, Render for the API and database)
+
+**Why two hosts.** Vercel is built for front ends and short serverless functions. This project's API is a long-running Node server: it holds live alert connections (server-sent events), a background document queue, scheduled maintenance jobs and an encrypted file folder. Those do not fit Vercel's serverless functions, so the API and PostgreSQL go on a host that runs a normal server (Render here; Railway or Fly.io work the same way) and **Vercel serves the web app and forwards `/api` calls to the API**. Because the browser only ever talks to the Vercel address, sign-in cookies stay first-party and no CORS setup is needed.
+
+**This is a demo deployment** (synthetic data, the one-time code shown on screen, stand-in hospital and ABDM connectors). It runs as `NODE_ENV=staging`. Do not put real patient data on it: the API refuses `NODE_ENV=production` until real OTP, ABDM and hospital connectors, multi-factor sign-in and the clinical, legal and security reviews exist.
+
+### Step A. Put the API and database on Render
+
+1. Push the code to GitHub (already done for `main`).
+2. On https://render.com choose **New > Blueprint**, connect the repository and select `render.yaml`. It creates a PostgreSQL database and the `patientcase-api` service.
+3. When asked for the values marked in `render.yaml`, enter:
+   - `ENCRYPTION_KEY` and `HASH_KEY`: two different 64-character hex values. Generate each with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+   - `SEED_STAFF_PASSWORD`, `SEED_DOCTOR_PASSWORD`, `SEED_ADMIN_PASSWORD`: passwords for the demo accounts (choose your own; the public site will be reachable by anyone with the link).
+   - `GEMINI_API_KEY`: optional. Leave empty to run without AI. To use it, also change `AI_INTERVIEW_PROVIDER` (and, if you want, `AI_PROVIDER` and `DIFFERENTIAL_PROVIDER`) from `rules` to `gemini` in the Render dashboard.
+4. Deploy. On every start the service creates the tables (`npm run migrate`) and adds the demo accounts (`npm run seed`). When it is live, open `https://<your-service>.onrender.com/api/health`; it should show `{"ok":true,"database":"up"}`.
+
+### Step B. Put the web app on Vercel
+
+1. Open `vercel.json` and replace `YOUR-API-HOST.onrender.com` with your Render address (the host only, no `https://` and no path). Commit and push.
+2. On https://vercel.com choose **Add New > Project**, import the repository and leave the settings as they are: `vercel.json` already sets the install command, the build command (`npm run build`) and the output folder (`web/dist`). No environment variables are needed on Vercel.
+3. Deploy, then open the Vercel address. Test accounts are the usernames in the table above with the passwords you chose in Step A.
+
+To deploy from your own computer instead: `npm i -g vercel`, then `vercel` (preview) or `vercel --prod` from the project folder.
+
+### What to expect on a free deployment
+
+- **Sleeping API:** Render's free plan stops the API after a quiet period and takes about a minute to wake. Open the health address a minute before a demo. The free database also expires after a while; check the plan on Render.
+- **Uploaded documents are not kept:** the encrypted file folder lives on the API's temporary disk and is erased on every restart or deploy. Reading a document still works while the service stays up. Real use needs a persistent disk or object storage (not built yet).
+- **First document read is slow:** the text reader downloads its English, Hindi and Marathi language data the first time.
+- **Memory:** the document reader is the heaviest part. On a 512 MB plan a large photo can exhaust it; use a larger plan if reading fails.
+- **Live alerts** use a long-lived connection that reconnects by itself (and re-sends everything still open) if the proxy closes it, so alerts keep arriving.
+- **Voice:** browser speech needs Chrome or Edge and a secure (https) address, which Vercel provides. Allow the microphone when asked.
+
+### Settings the API reads in a deployment
+
+`DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `HASH_KEY`, `NODE_ENV`, `TRUST_PROXY` (number of proxies in front of the API; `2` for Vercel plus Render, so the sign-in limiter counts real users rather than one proxy address), plus the optional variables in `.env.example`.
 
 ## How access works (Phase 0)
 
