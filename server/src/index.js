@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { createApp } from './app.js';
 import { cryptoFromEnv } from './crypto.js';
@@ -32,7 +35,11 @@ const reportPool = REPLICA_DATABASE_URL
 const crypto = cryptoFromEnv(process.env, { isProd });
 const abdm = createStubAbdmProvider();
 const integration = createIntegration({ pool, crypto, his: createHisConnector({ mode: HIS_MODE, url: HIS_URL, token: HIS_TOKEN }), abdm });
+// The built web app (npm run build) is served by this same process when it exists, unless SERVE_WEB=false (Vercel or another host serves it).
+const webDist = process.env.WEB_DIST ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'dist');
+const serveWeb = process.env.SERVE_WEB !== 'false' && fs.existsSync(path.join(webDist, 'index.html'));
 const app = createApp({
+  webDist: serveWeb ? webDist : null,
   pool,
   integration,
   reportPool,
@@ -43,7 +50,7 @@ const app = createApp({
   abdm,
   exposeDevCode: !isProd, // lets the terminal demo show the mock OTP on screen
 });
-app.listen(Number(PORT), () => console.log(`PatientCase_AI API listening on http://localhost:${PORT}`));
+app.listen(Number(PORT), () => console.log(`PatientCase_AI API listening on http://localhost:${PORT}${serveWeb ? ' (serving the web app too)' : ''}`));
 
 // Background work: deliveries to the hospital system and ABHA, the next months' audit partitions, and the working-file time-to-live (FR-D7, DBR-7, DBR-8).
 integration.start();

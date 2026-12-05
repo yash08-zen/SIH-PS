@@ -224,42 +224,33 @@ Where each item stands is in the workbook: **Progress** (one page), **Post-PRD w
 | `npm run lint` | ESLint |
 | `npm run build` | Production build of the web app |
 
-## Deploying (Vercel for the web app, Render for the API and database)
+## Deploying (Render: one service for the API, the web app and the database)
 
-**Why two hosts.** Vercel is built for front ends and short serverless functions. This project's API is a long-running Node server: it holds live alert connections (server-sent events), a background document queue, scheduled maintenance jobs and an encrypted file folder. Those do not fit Vercel's serverless functions, so the API and PostgreSQL go on a host that runs a normal server (Render here; Railway or Fly.io work the same way) and **Vercel serves the web app and forwards `/api` calls to the API**. Because the browser only ever talks to the Vercel address, sign-in cookies stay first-party and no CORS setup is needed.
+The API process also serves the built web app (`web/dist`), so a single Render service plus a Render PostgreSQL database run the whole project. The browser only ever talks to one address, so sign-in cookies work and no CORS setup is needed.
 
 **This is a demo deployment** (synthetic data, the one-time code shown on screen, stand-in hospital and ABDM connectors). It runs as `NODE_ENV=staging`. Do not put real patient data on it: the API refuses `NODE_ENV=production` until real OTP, ABDM and hospital connectors, multi-factor sign-in and the clinical, legal and security reviews exist.
 
-### Step A. Put the API and database on Render
-
-1. Push the code to GitHub (already done for `main`).
-2. On https://render.com choose **New > Blueprint**, connect the repository and select `render.yaml`. It creates a PostgreSQL database and the `patientcase-api` service.
-3. When asked for the values marked in `render.yaml`, enter:
+1. Push the code to GitHub.
+2. On https://render.com choose **New > Blueprint**, connect the repository and select `render.yaml`. It creates a PostgreSQL database and the `patientcase-api` service. The build runs `npm install && npm run build` (this builds the web app); every start runs `npm run migrate`, `npm run seed` and the server.
+3. When asked, enter the values marked in `render.yaml`:
    - `ENCRYPTION_KEY` and `HASH_KEY`: two different 64-character hex values. Generate each with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-   - `SEED_STAFF_PASSWORD`, `SEED_DOCTOR_PASSWORD`, `SEED_ADMIN_PASSWORD`: passwords for the demo accounts (choose your own; the public site will be reachable by anyone with the link).
-   - `GEMINI_API_KEY`: optional. Leave empty to run without AI. To use it, also change `AI_INTERVIEW_PROVIDER` (and, if you want, `AI_PROVIDER` and `DIFFERENTIAL_PROVIDER`) from `rules` to `gemini` in the Render dashboard.
-4. Deploy. On every start the service creates the tables (`npm run migrate`) and adds the demo accounts (`npm run seed`). When it is live, open `https://<your-service>.onrender.com/api/health`; it should show `{"ok":true,"database":"up"}`.
+   - `SEED_STAFF_PASSWORD`, `SEED_DOCTOR_PASSWORD`, `SEED_ADMIN_PASSWORD`: passwords for the demo accounts (the public address is open to anyone).
+   - `GEMINI_API_KEY`: optional. To use AI, also set `AI_INTERVIEW_PROVIDER` (and `AI_PROVIDER`, `DIFFERENTIAL_PROVIDER` if you want them) to `gemini` in the service's Environment tab.
+4. When the service is **Live**, open `https://<your-service>.onrender.com/api/health` (it shows `{"ok":true,"database":"up"}`), then the same address without the path for the app. Sign in with `staff.test`, `doctor.test` and `admin.test` and the passwords you chose.
 
-### Step B. Put the web app on Vercel
-
-1. Open `vercel.json` and replace `YOUR-API-HOST.onrender.com` with your Render address (the host only, no `https://` and no path). Commit and push.
-2. On https://vercel.com choose **Add New > Project**, import the repository and leave the settings as they are: `vercel.json` already sets the install command, the build command (`npm run build`) and the output folder (`web/dist`). No environment variables are needed on Vercel.
-3. Deploy, then open the Vercel address. Test accounts are the usernames in the table above with the passwords you chose in Step A.
-
-To deploy from your own computer instead: `npm i -g vercel`, then `vercel` (preview) or `vercel --prod` from the project folder.
+**Optional:** to host the web app on Vercel instead, set `SERVE_WEB=false` on the API, point the first rewrite in `vercel.json` at the API address, and import the repository on Vercel (no settings to change). Vercel cannot run the API itself: it needs a long-running server for live alerts, the document queue and scheduled jobs.
 
 ### What to expect on a free deployment
 
-- **Sleeping API:** Render's free plan stops the API after a quiet period and takes about a minute to wake. Open the health address a minute before a demo. The free database also expires after a while; check the plan on Render.
-- **Uploaded documents are not kept:** the encrypted file folder lives on the API's temporary disk and is erased on every restart or deploy. Reading a document still works while the service stays up. Real use needs a persistent disk or object storage (not built yet).
+- **Sleeping service:** Render's free plan stops the service after a quiet period and takes about a minute to wake. Open the address a minute before a demo. The free database also expires after a while; check the plan on Render.
+- **Uploaded documents are not kept:** the encrypted file folder lives on the temporary disk and is erased on every restart or deploy. Real use needs a persistent disk or object storage (not built yet).
 - **First document read is slow:** the text reader downloads its English, Hindi and Marathi language data the first time.
 - **Memory:** the document reader is the heaviest part. On a 512 MB plan a large photo can exhaust it; use a larger plan if reading fails.
-- **Live alerts** use a long-lived connection that reconnects by itself (and re-sends everything still open) if the proxy closes it, so alerts keep arriving.
-- **Voice:** browser speech needs Chrome or Edge and a secure (https) address, which Vercel provides. Allow the microphone when asked.
+- **Voice:** browser speech needs Chrome or Edge and a secure (https) address, which Render provides. Allow the microphone when asked.
 
 ### Settings the API reads in a deployment
 
-`DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `HASH_KEY`, `NODE_ENV`, `TRUST_PROXY` (number of proxies in front of the API; `2` for Vercel plus Render, so the sign-in limiter counts real users rather than one proxy address), plus the optional variables in `.env.example`.
+`DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `HASH_KEY`, `NODE_ENV`, `TRUST_PROXY` (number of proxies in front of the API; `1` on Render, so the sign-in limiter counts real users), `SERVE_WEB` (`false` to stop the API serving the web app), `WEB_DIST` (folder of the built web app, default `web/dist`), plus the optional variables in `.env.example`.
 
 ## How access works (Phase 0)
 

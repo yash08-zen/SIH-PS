@@ -1,5 +1,6 @@
 import './pgTypes.js';
 import express from 'express';
+import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { createPatientRouter } from './patientRoutes.js';
@@ -45,7 +46,7 @@ function readCookie(req, name) {
   return null;
 }
 
-export function createApp({ pool, jwtSecret, crypto, otp = createMockOtpProvider(), abdm = createStubAbdmProvider(), exposeDevCode = false,
+export function createApp({ webDist = null, pool, jwtSecret, crypto, otp = createMockOtpProvider(), abdm = createStubAbdmProvider(), exposeDevCode = false,
   redFlags, narration = createRuleNarrationMapper(), documents, analysisDelayMs, requireMfa = false, aiProvider, aiInterviewer, speechProvider, differentialProvider, integration, loginLimiter = createLoginLimiter(), reportPool = pool, notifier, opsToken = process.env.OPS_TOKEN, monitorIntervalMs = 30_000 }) {
   const app = express();
   // Behind a hosting proxy (Vercel in front of Render, for example) every request arrives from the proxy, so without this the sign-in limiter
@@ -229,6 +230,16 @@ export function createApp({ pool, jwtSecret, crypto, otp = createMockOtpProvider
   });
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
+
+  // One-host deployment: when the built web app is available (web/dist), the API serves it, so a single service (Render, for example) runs
+  // everything. The API's own headers forbid loading anything, so pages get a policy that allows this app's files and the Google fonts it uses.
+  if (webDist) {
+    const WEB_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+    app.use((_req, res, next) => { res.set('content-security-policy', WEB_CSP); next(); });
+    app.use(express.static(webDist, { index: false, setHeaders: (res, file) => { if (file.includes(`${path.sep}assets${path.sep}`)) res.set('cache-control', 'public, max-age=31536000, immutable'); } }));
+    // single-page app: any other page address opens the app, which shows the right portal
+    app.use((req, res, next) => (req.method === 'GET' || req.method === 'HEAD' ? res.sendFile(path.join(webDist, 'index.html')) : next()));
+  }
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, _req, res, _next) => {
